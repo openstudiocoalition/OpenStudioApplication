@@ -63,6 +63,18 @@ void addArrowLine(QGraphicsScene* scene, qreal x1, qreal y1, qreal x2, qreal y2,
   scene->addLine(tip.x(), tip.y(), tip.x() - dir.x() * 8.0 + perp.x() * 4.0, tip.y() - dir.y() * 8.0 + perp.y() * 4.0, pen);
   scene->addLine(tip.x(), tip.y(), tip.x() - dir.x() * 8.0 - perp.x() * 4.0, tip.y() - dir.y() * 8.0 - perp.y() * 4.0, pen);
 }
+
+// Returns true if the generator produces DC power (Photovoltaic / PVWatts).
+bool generatorIsDC(const model::Generator& gen) {
+  const std::string typeName = gen.iddObjectType().valueName();
+  return typeName == "OS_Generator_Photovoltaic" || typeName == "OS_Generator_PVWatts";
+}
+
+// Returns true if the buss type requires DC generators.
+bool bussTypeExpectsDC(const std::string& bussType) {
+  return bussType == "DirectCurrentWithInverter" || bussType == "DirectCurrentWithInverterDCStorage"
+         || bussType == "DirectCurrentWithInverterACStorage";
+}
 }  // namespace
 
 // ─── ElectricLoadCenterDistributionTabController ──────────────────────────────
@@ -350,8 +362,7 @@ void ElectricLoadCenterDistributionTabController::buildDetailScene(const model::
   m_elcdView->graphicsView->setScene(m_detailScene);
 
   const std::string bussType = elcd.electricalBussType();
-  const bool isDC =
-    (bussType == "DirectCurrentWithInverter" || bussType == "DirectCurrentWithInverterDCStorage" || bussType == "DirectCurrentWithInverterACStorage");
+  const bool isDC = bussTypeExpectsDC(bussType);
   const QPen arrowPen(QColor(70, 130, 180), 1.5);
 
   // ── 2. Slot pointers ───────────────────────────────────────────────────────
@@ -789,15 +800,37 @@ void ElectricLoadCenterDistributionTabController::onValidateRequested() {
 
   openstudio::StringStreamLogSink sink;
   sink.setLogLevel(Info);
-  const bool valid = m_currentELCD->validityCheck();
+  const bool sdkValid = m_currentELCD->validityCheck();
   const auto msgs = sink.logMessages();
 
+  // Custom check: generator AC/DC compatibility (SDK validityCheck does not catch this)
+  const bool expectsDC = bussTypeExpectsDC(m_currentELCD->electricalBussType());
+  QStringList customErrors;
+  for (const auto& gen : m_currentELCD->generators()) {
+    if (expectsDC != generatorIsDC(gen)) {
+      const QString expected = expectsDC ? "DC" : "AC";
+      const QString actual = generatorIsDC(gen) ? "DC" : "AC";
+      customErrors << QString("[Error] Generator '%1' produces %2 power but this ELCD uses a %3 buss type.")
+                        .arg(QString::fromStdString(gen.nameString()), actual, expected);
+    }
+  }
+
+  const bool valid = sdkValid && customErrors.isEmpty();
   QString text = valid ? "\u2713 Configuration is valid." : "\u2717 Configuration is invalid.";
+
   if (!msgs.empty()) {
     text += "\n\n";
     for (const auto& msg : msgs) {
       const QString level = (msg.logLevel() == Error) ? "[Error]" : (msg.logLevel() == Warn) ? "[Warning]" : "[Info]";
       text += level + " " + QString::fromStdString(msg.logMessage()) + "\n";
+    }
+  }
+  if (!customErrors.isEmpty()) {
+    if (msgs.empty()) {
+      text += "\n\n";
+    }
+    for (const auto& err : customErrors) {
+      text += err + "\n";
     }
   }
 
@@ -830,6 +863,23 @@ void ElectricLoadCenterDistributionTabController::onDetailGeneratorDrop(const OS
   }
   const bool isFromLibrary = doc->fromComponentLibrary(itemId);
   model::Generator generator = isFromLibrary ? gen_->clone(m_model).cast<model::Generator>() : *gen_;
+
+  // Reject if generator AC/DC type does not match the buss type
+  const bool expectsDC = bussTypeExpectsDC(m_currentELCD->electricalBussType());
+  const bool genIsDC = generatorIsDC(generator);
+  if (expectsDC != genIsDC) {
+    const QString expected = expectsDC ? "DC" : "AC";
+    const QString actual = genIsDC ? "DC (Photovoltaic / PVWatts)" : "AC (FuelCell / MicroTurbine / WindTurbine)";
+    QMessageBox::warning(nullptr, "Incompatible Generator Type",
+                         QString("This Electric Load Center uses a %1 buss type, but '%2' is a %3 generator.\n\n"
+                                 "Only %1 generators can be added to this configuration.")
+                           .arg(expected, QString::fromStdString(generator.nameString()), actual));
+    if (isFromLibrary) {
+      generator.remove();
+    }
+    return;
+  }
+
   m_currentELCD->addGenerator(generator);
   refresh();
 }
