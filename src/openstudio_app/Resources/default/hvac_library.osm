@@ -14319,8 +14319,8 @@ OS:ElectricLoadCenter:Inverter:Simple,
   ELCD Inverter Simple,                   !- Name
   ,                                       !- Availability Schedule Name
   ,                                       !- Zone Name
-  ,                                       !- Radiative Fraction
-  ;                                       !- Inverter Efficiency
+  0.0,                                    !- Radiative Fraction
+  1.0;                                    !- Inverter Efficiency
 
 OS:ElectricLoadCenter:Inverter:PVWatts,
   {682b3cfb-16fc-494a-ac88-6d9c4e3609b1}, !- Handle
