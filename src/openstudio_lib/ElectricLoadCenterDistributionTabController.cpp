@@ -1281,7 +1281,9 @@ ElectricLoadCenterDistributionTabController* ELCDListController::tabController()
 
 std::vector<model::ElectricLoadCenterDistribution> ELCDListController::elcds() const {
   if (auto doc = OSAppBase::instance()->currentDocument()) {
-    return doc->model().getConcreteModelObjects<model::ElectricLoadCenterDistribution>();
+    auto result = doc->model().getConcreteModelObjects<model::ElectricLoadCenterDistribution>();
+    std::ranges::sort(result, WorkspaceObjectNameLess());
+    return result;
   }
   return {};
 }
