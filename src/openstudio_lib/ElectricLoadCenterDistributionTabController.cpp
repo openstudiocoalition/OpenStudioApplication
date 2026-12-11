@@ -287,16 +287,15 @@ void ElectricLoadCenterDistributionTabController::refreshNow() {
   m_elcdConnectorItems.clear();
 
   // Recompute Main Panel height to match the ELCD grid
-  // GridLayoutItem with 1 column: height = count * (cellH + spacing) - spacing + 2*margin
-  // cellSize = {300, 180}, spacing = margin = 10
-  // => height = count * 190 + 10
+  // GridLayoutItem with 1 column: card i is at y = margin + i * (cellSize height + spacing), where spacing = margin
+  // The cell is taller than the card itself
   const auto elcdList = m_model.getConcreteModelObjects<model::ElectricLoadCenterDistribution>();
   const int elcdCount = static_cast<int>(elcdList.size());
   const int itemCount = elcdCount + 1;  // +1 for drop zone
-  constexpr int kCellH = 180;           // ELCDSystemMiniView::cellSize().height()
-  constexpr int kSpacing = 10;
-  constexpr int kMargin = 10;
-  const int gridHeight = itemCount * (kCellH + kSpacing) - kSpacing + 2 * kMargin;
+  const int margin = m_elcdGridView->margin();
+  const int cardHeight = ELCDSystemMiniView::cellHeight();
+  const int cardStep = ELCDSystemMiniView::cellSize().height() + margin;
+  const int gridHeight = margin + (itemCount - 1) * cardStep + cardHeight + margin;
   const int panelHeight = std::max(gridHeight, ELCDUtilityGridPanel::kPanelHeight);
   if (m_mainPanelItem) {
     m_mainPanelItem->setHeight(panelHeight);
@@ -351,10 +350,9 @@ void ElectricLoadCenterDistributionTabController::refreshNow() {
   }
 
   // Draw one horizontal subpanel connector per ELCD (arrowhead pointing left at Main Panel)
-  // Center-y of ELCD i = kMargin + i*(kCellH+kSpacing) + kCellH/2 = 100 + i*190
   const QPen connectorPen(QColor(70, 130, 180), 1.5, Qt::DashDotLine);
   for (int i = 0; i < elcdCount; ++i) {
-    const int connY = kMargin + i * (kCellH + kSpacing) + (kCellH / 2);
+    const int connY = margin + i * cardStep + cardHeight / 2;
     // Line from ELCD grid left edge → Main Panel right edge, tip at Main Panel
     // Line from ELCD grid left edge → Main Panel right edge, open-V tip at Main Panel
     const qreal tx = m_kMainPanelX + ELCDMainPanelItem::kPanelWidth;
