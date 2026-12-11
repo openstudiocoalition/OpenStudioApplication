@@ -362,6 +362,11 @@ void ElectricLoadCenterDistributionTabController::refreshNow() {
     m_elcdConnectorItems.append(m_gridScene->addLine(tx, connY, tx + 8.0, connY - 4.0, connectorPen));
     m_elcdConnectorItems.append(m_gridScene->addLine(tx, connY, tx + 8.0, connY + 4.0, connectorPen));
   }
+
+  // GridLayoutItem sets the scene rect to its own bounds whenever an item is inserted or removed, ignoring everything else in the scene (and its own
+  // position). So set it here to the entire content, plus a margin so that items don't touch the title bar
+  constexpr int kSceneMargin = 20;
+  m_gridScene->setSceneRect(m_gridScene->itemsBoundingRect().adjusted(-kSceneMargin, -kSceneMargin, kSceneMargin, kSceneMargin));
 }
 
 // ─── buildDetailScene ─────────────────────────────────────────────────────────
