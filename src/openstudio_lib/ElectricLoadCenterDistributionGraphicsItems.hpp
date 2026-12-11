@@ -76,6 +76,8 @@ class ELCDSystemMiniView : public QGraphicsObject
 
   static QSize cellSize();
 
+  static int cellHeight();
+
  public slots:
   void setName(const QString& name);
   void setBussType(const QString& bussType);
@@ -95,8 +97,6 @@ class ELCDSystemMiniView : public QGraphicsObject
 
   static int cellWidth();
   static int headerHeight();
-  static int cellHeight();
-
   QString m_name;
   QString m_bussType;
   Handle m_handle;
