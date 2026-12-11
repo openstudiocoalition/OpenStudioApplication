@@ -341,6 +341,22 @@ IconLibrary::IconLibrary() {
     new QPixmap(":/images/mini_icons/electric_equipment.png");
   m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_ElectricEquipment_Definition).value()] =
     new QPixmap(":/images/mini_icons/electric_equipment_definition.png");
+  m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_ElectricLoadCenter_Distribution).value()] =
+    new QPixmap(":/images/mini_icons/elcd.png");
+  m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_ElectricLoadCenter_Storage_LiIonNMCBattery).value()] =
+    new QPixmap(":/images/mini_icons/elec_storage.png");
+  m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_ElectricLoadCenter_Storage_Simple).value()] =
+    new QPixmap(":/images/mini_icons/elec_storage.png");
+  m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_ElectricLoadCenter_Storage_Converter).value()] =
+    new QPixmap(":/images/mini_icons/ac_left_dc_right.png");
+  m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_ElectricLoadCenter_Inverter_LookUpTable).value()] =
+    new QPixmap(":/images/mini_icons/dc_left_ac_right.png");
+  m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_ElectricLoadCenter_Inverter_PVWatts).value()] =
+    new QPixmap(":/images/mini_icons/dc_left_ac_right.png");
+  m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_ElectricLoadCenter_Inverter_Simple).value()] =
+    new QPixmap(":/images/mini_icons/dc_left_ac_right.png");
+  m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_ElectricLoadCenter_Transformer).value()] =
+    new QPixmap(":/images/mini_icons/transformer.png");
   m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_Facility).value()] = new QPixmap(":/images/mini_icons/facility.png");
   m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_FluidCooler_SingleSpeed).value()] =
     new QPixmap(":/images/mini_icons/mini_fluid_cooler_single.png");
@@ -349,10 +365,18 @@ IconLibrary::IconLibrary() {
   m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_GasEquipment).value()] = new QPixmap(":/images/mini_icons/gas_equipment.png");
   m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_GasEquipment_Definition).value()] =
     new QPixmap(":/images/mini_icons/gas_equipment_definition.png");
+  m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_Generator_FuelCell).value()] = new QPixmap(":/images/mini_icons/fuel_cell.png");
   m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_Generator_FuelCell_ExhaustGasToWaterHeatExchanger).value()] =
     new QPixmap(":/images/mini_icons/generator_fuelcell_exhaustgastowaterheatexchanger.png");
   m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_Generator_MicroTurbine_HeatRecovery).value()] =
     new QPixmap(":/images/mini_icons/generator_microturbine_heatrecovery.png");
+  m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_Generator_MicroTurbine).value()] =
+    new QPixmap(":/images/mini_icons/generator_microturbine_heatrecovery.png");
+  m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_Generator_Photovoltaic).value()] =
+    new QPixmap(":/images/mini_icons/pv_panel.png");
+  m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_Generator_PVWatts).value()] = new QPixmap(":/images/mini_icons/pv_panel.png");
+  m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_Generator_WindTurbine).value()] =
+    new QPixmap(":/images/mini_icons/wind_turbine.png");
   m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_GroundHeatExchanger_HorizontalTrench).value()] =
     new QPixmap(":/images/mini_icons/mini_ground_heat_exchanger_horizontal.png");
   m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_GroundHeatExchanger_Vertical).value()] =
