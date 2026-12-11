@@ -107,7 +107,10 @@ class ElectricLoadCenterDistributionTabController : public MainTabController
 
 // ─── ELCDListItem ─────────────────────────────────────────────────────────────
 
-class ELCDListItem : public OSListItem
+// Must be a Nano::Observer, so that it's disconnected from the ELCD's onNameChange signal when destroyed (OSListItem isn't one)
+class ELCDListItem
+  : public OSListItem
+  , public Nano::Observer
 {
   Q_OBJECT
 
