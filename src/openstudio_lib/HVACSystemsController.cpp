@@ -1048,6 +1048,13 @@ void HVACSystemsController::onRemoveLoopClicked() {
       setCurrentHandle(chooser->itemData(i - 1).toString());
     }
 
+    // Otherwise the DOAS keeps an empty entry for it
+    if (boost::optional<model::AirLoopHVAC> airLoop = loop->optionalCast<model::AirLoopHVAC>()) {
+      if (boost::optional<model::AirLoopHVACDedicatedOutdoorAirSystem> doas = airLoop->airLoopHVACDedicatedOutdoorAirSystem()) {
+        doas->removeAirLoop(airLoop.get());
+      }
+    }
+
     loop->remove();
   }
 }
