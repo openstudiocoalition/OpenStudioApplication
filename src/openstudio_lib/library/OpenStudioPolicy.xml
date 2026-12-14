@@ -14,6 +14,11 @@
     <rule IddField="Outlet Node" Access="HIDDEN" />
     <rule IddField="Induced Air Outlet Port List" Access="HIDDEN" />
     </POLICY>
+  <POLICY IddObjectType="OS_AirLoopHVAC_DedicatedOutdoorAirSystem">
+    <rule IddField="Outdoor Air System" Access="HIDDEN" />
+    <!-- Extensible field names lose their number in the SDK: "Air Loop 1" is "Air Loop" -->
+    <rule IddField="Air Loop" Access="HIDDEN" />
+  </POLICY>
   <POLICY IddObjectType="OS_AvailabilityManager_NightCycle">
     <rule IddField="Fan Schedule" Access="HIDDEN" />
     <rule IddField="Control Zone or Zone List Name" Access="HIDDEN" />

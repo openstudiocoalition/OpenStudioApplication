@@ -715,6 +715,14 @@ void HVACLayoutController::removeModelObject(model::ModelObject& modelObject) {
     return;
   }
 
+  // On a DOAS, removing a served air loop only takes it off the DOAS
+  if (boost::optional<model::AirLoopHVACDedicatedOutdoorAirSystem> doas = m_hvacSystemsController->currentDOAS()) {
+    if (boost::optional<model::AirLoopHVAC> airLoop = modelObject.optionalCast<model::AirLoopHVAC>()) {
+      doas->removeAirLoop(airLoop.get());
+      return;
+    }
+  }
+
   if (loop) {
     if (boost::optional<model::WaterToWaterComponent> comp = modelObject.optionalCast<model::WaterToWaterComponent>()) {
       boost::optional<model::PlantLoop> plant = comp->plantLoop();

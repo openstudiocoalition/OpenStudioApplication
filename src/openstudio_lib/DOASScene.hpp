@@ -12,9 +12,7 @@
 #include <openstudio/model/AirLoopHVAC.hpp>
 #include <openstudio/model/AirLoopHVACDedicatedOutdoorAirSystem.hpp>
 
-#include <cstdint>
 #include <memory>
-#include <vector>
 
 namespace openstudio {
 
@@ -22,66 +20,66 @@ namespace detail {
 class WorkspaceObject_Impl;
 }
 
-// Which side of the DOAS outdoor air system a list of served air loops is drawn on.
-// Relief: the served loops' relief air flows into the DOAS (left of the mixer).
-// OutdoorAir: the DOAS supplies conditioned outdoor air to the served loops (right of the mixer).
-enum class DOASServedLoopsSide : std::uint8_t
-{
-  Relief,
-  OutdoorAir
-};
-
-// One served AirLoopHVAC, drawn as a labelled box. Clicking it navigates to that air loop.
+// One served AirLoopHVAC on a branch, drawn like a zone on a demand side: an icon with its name below. Clicking it navigates
+// to that air loop, its remove button takes it off the DOAS (the air loop itself is kept).
 class DOASAirLoopItem : public GridItem
-{
- public:
-  DOASAirLoopItem(const model::AirLoopHVAC& airLoop, DOASServedLoopsSide side, QGraphicsItem* parent = nullptr);
-
-  void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget = nullptr) override;
-
-  model::AirLoopHVAC airLoop() const;
-
- protected:
-  void mouseReleaseEvent(QGraphicsSceneMouseEvent* event) override;
-
- private:
-  model::AirLoopHVAC m_airLoop;
-
-  DOASServedLoopsSide m_side;
-};
-
-// The list of air loops served by a DOAS, on one side of its outdoor air system, joined by a bus to the mixer.
-class DOASServedLoopsItem : public GridItem
 {
  public:
   static constexpr int hGridLength = 3;
 
-  DOASServedLoopsItem(const std::vector<model::AirLoopHVAC>& airLoops, DOASServedLoopsSide side, QGraphicsItem* parent = nullptr);
+  explicit DOASAirLoopItem(const model::AirLoopHVAC& airLoop, QGraphicsItem* parent = nullptr);
 
   void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget = nullptr) override;
 
-  unsigned numberOfAirLoops() const;
+ protected:
+  // Not selectable, so the press must be accepted explicitly to receive the release (as LinkItem does)
+  void mousePressEvent(QGraphicsSceneMouseEvent* event) override;
+
+  void mouseReleaseEvent(QGraphicsSceneMouseEvent* event) override;
 
  private:
-  std::vector<DOASAirLoopItem*> m_airLoopItems;
+  QRect iconRect() const;
 
-  DOASServedLoopsSide m_side;
+  model::AirLoopHVAC m_airLoop;
 };
 
-// Root item of a DOASScene: the DOAS outdoor air system, flanked by the air loops it serves.
+// The DOAS has no splitter or mixer object: they show the DOAS, which would draw its (outdoor air mixer) icon with a single
+// branch (only the placeholder, when no air loop is served). These draw the zone splitter/mixer icon instead, like an empty air loop.
+class DOASSplitterItem : public SplitterItem
+{
+ public:
+  using SplitterItem::SplitterItem;
+
+  void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget = nullptr) override;
+};
+
+class DOASMixerItem : public MixerItem
+{
+ public:
+  using MixerItem::MixerItem;
+
+  void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget = nullptr) override;
+};
+
+// The center row between the outdoor air equipment and the served air loops, like an air loop's SystemCenterItem.
+// Clicking it selects the DOAS.
+class DOASCenterItem : public GridItem
+{
+ public:
+  DOASCenterItem(const model::AirLoopHVACDedicatedOutdoorAirSystem& doas, QGraphicsItem* parent = nullptr);
+
+  void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget = nullptr) override;
+};
+
+// Root item of a DOASScene, laid out like an AirLoopHVAC: the DOAS outdoor air system on top, and the served air loops
+// as parallel branches below, like the zones on a demand side. Outdoor air goes down the right side to the served loops,
+// and their relief air comes back up the left side.
 class DOASSystemItem : public GridItem
 {
  public:
   DOASSystemItem(const model::AirLoopHVACDedicatedOutdoorAirSystem& doas, QGraphicsScene* scene);
 
   void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget = nullptr) override;
-
- private:
-  OASystemItem* m_oaSystemItem;
-
-  DOASServedLoopsItem* m_reliefLoopsItem;
-
-  DOASServedLoopsItem* m_oaLoopsItem;
 };
 
 class DOASScene : public GridScene
