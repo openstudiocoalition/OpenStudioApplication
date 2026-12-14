@@ -262,3 +262,19 @@ TEST_F(OpenStudioLibFixture, IconLibrary_PlantLoopHeatPumpsDistinct) {
     EXPECT_NE(miniIcon(heating), miniIcon(cooling)) << heating.valueName();
   }
 }
+
+TEST_F(OpenStudioLibFixture, IconLibrary_ZoneVentilationMiniIcons) {
+  // ZoneVentilation objects only appear in zone equipment lists, so they only need a mini-icon
+  const IddObjectType designFlowRate(IddObjectType::OS_ZoneVentilation_DesignFlowRate);
+  const IddObjectType windAndStack(IddObjectType::OS_ZoneVentilation_WindandStackOpenArea);
+  const QPixmap* missingMiniIcon = IconLibrary::Instance().findMiniIcon(IddObjectType(IddObjectType::Catchall).value());
+
+  for (const IddObjectType& iddObjectType : {designFlowRate, windAndStack}) {
+    const QPixmap* miniIcon = IconLibrary::Instance().findMiniIcon(iddObjectType.value());
+    EXPECT_NE(missingMiniIcon, miniIcon) << "No mini-icon mapped for IddObjectType = '" << iddObjectType.valueName() << "'";
+    EXPECT_FALSE(miniIcon->isNull()) << "Mini-icon failed to load for IddObjectType = '" << iddObjectType.valueName() << "'";
+  }
+
+  EXPECT_NE(IconLibrary::Instance().findMiniIcon(designFlowRate.value())->toImage(),
+            IconLibrary::Instance().findMiniIcon(windAndStack.value())->toImage());
+}
