@@ -726,6 +726,10 @@ IconLibrary::IconLibrary() {
     new QPixmap(":/images/mini_icons/mini_dehumidifier_dx.png");
   m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_ZoneHVAC_EnergyRecoveryVentilator).value()] =
     new QPixmap(":/images/mini_icons/mini_energy_recov_vent.png");
+  m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_ZoneVentilation_DesignFlowRate).value()] =
+    new QPixmap(":/images/mini_icons/zoneventilation_designflowrate.png");
+  m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_ZoneVentilation_WindandStackOpenArea).value()] =
+    new QPixmap(":/images/mini_icons/zoneventilation_windandstackopenarea.png");
   m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_Coil_Heating_Water_Baseboard).value()] =
     new QPixmap(":/images/mini_icons/coilheatingwater_baseboard_mini.png");
   m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_Coil_Heating_Water_Baseboard_Radiant).value()] =
