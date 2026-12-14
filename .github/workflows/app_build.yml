@@ -128,6 +128,13 @@ jobs:
         # This both prints the variables and adds them to GITHUB_ENV
         python ci/parse_cmake_versions.py
 
+    - name: Install QtIFW (Windows)
+      if: runner.os == 'Windows'
+      # Qt no longer publishes prebuilt QtIFW installers on download.qt.io: this installs it from Qt's online repository
+      uses: jmarrec/setup-qtifw@v1
+      with:
+        qtifw-version: '4.11.x'
+
     - name: Set OS-specific options and system dependencies (and QtIFW)
       # Use a bash shell so we can use the same syntax for environment variable
       # access regardless of the host operating system
@@ -175,11 +182,6 @@ jobs:
           ccache --set-config=compression=true
 
         elif [ "$RUNNER_OS" == "Windows" ]; then
-          curl -L -O https://download.qt.io/official_releases/qt-installer-framework/4.6.1/QtInstallerFramework-windows-x64-4.6.1.exe
-          ./QtInstallerFramework-windows-x64-4.6.1.exe --verbose --script ./ci/install_script_qtifw.qs
-          dir "C:/Qt/"
-          echo "C:/Qt/QtIFW-4.6.1/bin" >> $GITHUB_PATH
-
           echo "Using chocolatey to install ninja"
           choco install ninja
 
@@ -216,8 +218,13 @@ jobs:
             brew uninstall --force bicep || true
             brew untap aws/tap azure/bicep || true
 
-            echo "Using brew to install ninja"
-            brew install md5sha1sum ccache
+            # On the Intel runners, Homebrew builds ccache and all its dependencies (python, z3...) from source, which takes over
+            # an hour: use ccache's prebuilt universal binary instead
+            echo "Installing prebuilt ccache"
+            CCACHE_VERSION=4.14.4
+            curl -fsSL https://github.com/ccache/ccache/releases/download/v${CCACHE_VERSION}/ccache-${CCACHE_VERSION}-darwin.tar.gz | tar xz -C $RUNNER_TEMP
+            echo "$RUNNER_TEMP/ccache-${CCACHE_VERSION}-darwin" >> $GITHUB_PATH
+            export PATH="$RUNNER_TEMP/ccache-${CCACHE_VERSION}-darwin:$PATH"
 
             ccache --set-config=cache_dir=$CCACHE_DIR
             ccache --set-config=max_size=500M
@@ -290,9 +297,9 @@ jobs:
         brew list aria2 || brew install aria2
         mkdir $RUNNER_TEMP/QtIFW && cd $RUNNER_TEMP/QtIFW
         # Download my patched QtIFW
-        aria2c https://github.com/jmarrec/QtIFW-fixup/releases/download/v5.0.0-dev-with-fixup/QtIFW-5.0.0-${{ matrix.arch }}.zip
-        xattr -r -d com.apple.quarantine ./QtIFW-5.0.0-${{ matrix.arch }}.zip
-        unzip QtIFW-5.0.0-${{ matrix.arch }}.zip
+        aria2c https://github.com/jmarrec/QtIFW-fixup/releases/download/v4.11.0-Patched/QtIFW-4.11.0-${{ matrix.arch }}.zip
+        xattr -r -d com.apple.quarantine ./QtIFW-4.11.0-${{ matrix.arch }}.zip
+        unzip QtIFW-4.11.0-${{ matrix.arch }}.zip
         rm -Rf ./*.zip
         chmod +x *
         ./installerbase --version
