@@ -154,6 +154,11 @@ class RemoteBCLNLR : public BCL
   /// Return the number of results per query
   int resultsPerQuery() const;
 
+  /// Sort order passed as the 'sort_by' query parameter of searches, e.g. "display_name:asc".
+  /// Multiple sorts are comma-separated. Empty uses the BCL default (most recently modified first)
+  std::string sortBy() const;
+  void setSortBy(const std::string& sortBy);
+
   /// Return the total number of results
   int lastTotalResults() const;
 
@@ -285,6 +290,8 @@ class RemoteBCLNLR : public BCL
   int m_lastTotalResults;
 
   std::string m_apiVersion;
+
+  std::string m_sortBy;
 
   bool validProdAuthKey;
 

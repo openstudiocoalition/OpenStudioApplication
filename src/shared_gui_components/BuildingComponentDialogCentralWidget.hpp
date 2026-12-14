@@ -63,6 +63,7 @@ class BuildingComponentDialogCentralWidget
   std::string m_filterType;
   int m_pageIdx;
   QString m_searchString;
+  std::string m_sortBy;
   bool m_showNewComponents;
   std::shared_ptr<RemoteBCLNLR> m_remoteBCL;
   QTimer* m_timer;
@@ -83,7 +84,6 @@ class BuildingComponentDialogCentralWidget
  private slots:
   void upperPushButtonClicked();
   void lowerPushButtonClicked();
-  void comboBoxIndexChanged(const QString& text);
   void on_headerClicked(bool checked);
   void on_componentClicked(bool checked);
   void on_collapsibleComponentClicked(bool checked);
