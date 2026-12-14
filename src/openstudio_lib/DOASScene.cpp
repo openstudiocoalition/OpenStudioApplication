@@ -5,7 +5,11 @@
 
 #include "DOASScene.hpp"
 #include "OSAppBase.hpp"
+#include "../shared_gui_components/GraphicsItems.hpp"
+#include "../shared_gui_components/IconLibrary.hpp"
 
+#include <openstudio/model/AirLoopHVAC_Impl.hpp>
+#include <openstudio/model/AirLoopHVACDedicatedOutdoorAirSystem_Impl.hpp>
 #include <openstudio/model/AirLoopHVACOutdoorAirSystem.hpp>
 #include <openstudio/model/HVACComponent_Impl.hpp>
 #include <openstudio/model/Model.hpp>
@@ -18,16 +22,11 @@
 #include <QTimer>
 
 #include <algorithm>
+#include <vector>
 
 namespace openstudio {
 
 namespace {
-
-void paintBackground(QPainter* painter, int hLength, int vLength) {
-  painter->setPen(Qt::NoPen);
-  painter->setBrush(QBrush(Qt::lightGray, Qt::SolidPattern));
-  painter->drawRect(0, 0, hLength * 100, vLength * 100);
-}
 
 QPen ductPen() {
   return {Qt::black, 4, Qt::SolidLine, Qt::RoundCap};
@@ -37,47 +36,50 @@ QPen ductPen() {
 
 // DOASAirLoopItem
 
-DOASAirLoopItem::DOASAirLoopItem(const model::AirLoopHVAC& airLoop, DOASServedLoopsSide side, QGraphicsItem* parent)
-  : GridItem(parent), m_airLoop(airLoop), m_side(side) {
-  setHGridLength(2);
+DOASAirLoopItem::DOASAirLoopItem(const model::AirLoopHVAC& airLoop, QGraphicsItem* parent) : GridItem(parent), m_airLoop(airLoop) {
+  setHGridLength(hGridLength);
   setCursor(Qt::PointingHandCursor);
-  if (m_side == DOASServedLoopsSide::Relief) {
-    setToolTip(QCoreApplication::translate("openstudio::DOASScene", "Relief air from %1. Click to go to this air loop.").arg(QString::fromStdString(m_airLoop.nameString())));
-  } else {
-    setToolTip(QCoreApplication::translate("openstudio::DOASScene", "Outdoor air to %1. Click to go to this air loop.").arg(QString::fromStdString(m_airLoop.nameString())));
-  }
+
+  // For the remove button. Not selectable: clicking navigates to the air loop instead
+  setModelObject(m_airLoop);
+  setFlag(QGraphicsItem::ItemIsSelectable, false);
+  setDeletable(true);
+  // On the icon's corner, as for a zone
+  m_removeButtonItem->setPos(iconRect().right() - 17, iconRect().bottom() - 17);
 }
 
-model::AirLoopHVAC DOASAirLoopItem::airLoop() const {
-  return m_airLoop;
+QRect DOASAirLoopItem::iconRect() const {
+  return {(m_hLength * 50) - 32, 4, 64, 64};
 }
 
-void DOASAirLoopItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* /*option*/, QWidget* /*widget*/) {
-  paintBackground(painter, m_hLength, m_vLength);
+void DOASAirLoopItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) {
+  // Gray band and hover highlight, as for the other branch items
+  GridItem::paint(painter, option, widget);
 
   painter->setRenderHint(QPainter::Antialiasing, true);
 
-  // The box sits away from the bus; the duct stub joins them
-  const bool isRelief = (m_side == DOASServedLoopsSide::Relief);
-  const QRect box = isRelief ? QRect(10, 25, 165, 50) : QRect(25, 25, 165, 50);
+  const QRect icon = iconRect();
 
   painter->setPen(ductPen());
-  if (isRelief) {
-    painter->drawLine(box.right(), 50, 200, 50);
-  } else {
-    painter->drawLine(0, 50, box.left(), 50);
-  }
+  painter->drawLine(0, 50, icon.left(), 50);
+  painter->drawLine(icon.right(), 50, m_hLength * 100, 50);
 
-  painter->setPen(QPen(Qt::black, 2, Qt::SolidLine, Qt::RoundCap));
-  painter->setBrush(m_highlight ? QBrush(QColor(200, 200, 200)) : QBrush(Qt::white));
-  painter->drawRoundedRect(box, 5.0, 5.0);
+  painter->drawPixmap(icon, QPixmap(":/images/air_loop.png"));
 
   QFont font = painter->font();
-  font.setPixelSize(14);
+  font.setPixelSize(12);
   painter->setFont(font);
-  const QRect textRect = box.adjusted(6, 2, -6, -2);
+  painter->setPen(QPen(Qt::black, 1));
+  const QRect textRect(0, 72, m_hLength * 100, 26);
   const QString name = QFontMetrics(font).elidedText(QString::fromStdString(m_airLoop.nameString()), Qt::ElideRight, textRect.width());
-  painter->drawText(textRect, Qt::AlignCenter, name);
+  painter->drawText(textRect, Qt::AlignHCenter | Qt::AlignTop, name);
+}
+
+void DOASAirLoopItem::mousePressEvent(QGraphicsSceneMouseEvent* event) {
+  GridItem::mousePressEvent(event);
+  if (event->button() == Qt::LeftButton) {
+    event->accept();
+  }
 }
 
 void DOASAirLoopItem::mouseReleaseEvent(QGraphicsSceneMouseEvent* event) {
@@ -90,111 +92,191 @@ void DOASAirLoopItem::mouseReleaseEvent(QGraphicsSceneMouseEvent* event) {
   GridItem::mouseReleaseEvent(event);
 }
 
-// DOASServedLoopsItem
+// DOASSplitterItem and DOASMixerItem
 
-DOASServedLoopsItem::DOASServedLoopsItem(const std::vector<model::AirLoopHVAC>& airLoops, DOASServedLoopsSide side, QGraphicsItem* parent)
-  : GridItem(parent), m_side(side) {
-  setEnableHighlight(false);
-  setHGridLength(hGridLength);
-  setVGridLength(std::max<int>(1, static_cast<int>(airLoops.size())));
+namespace {
 
-  // Relief: loops on the left, bus on the right (next to the mixer). OutdoorAir: the opposite.
-  const int loopColumn = (m_side == DOASServedLoopsSide::Relief) ? 0 : 1;
-  int row = 0;
-  for (const auto& airLoop : airLoops) {
-    auto* item = new DOASAirLoopItem(airLoop, m_side, this);
-    item->setGridPos(loopColumn, row);
-    m_airLoopItems.push_back(item);
-    ++row;
-  }
-}
-
-unsigned DOASServedLoopsItem::numberOfAirLoops() const {
-  return static_cast<unsigned>(m_airLoopItems.size());
-}
-
-void DOASServedLoopsItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* /*option*/, QWidget* /*widget*/) {
-  paintBackground(painter, m_hLength, m_vLength);
-
+void paintSingleBranch(QPainter* painter, IddObjectType iconType) {
   painter->setRenderHint(QPainter::Antialiasing, true);
+  painter->setPen(ductPen());
+  painter->drawLine(0, 50, 100, 50);
+  painter->drawPixmap(12, 12, 75, 75, *IconLibrary::Instance().findIcon(iconType.value()));
+}
 
-  const bool isRelief = (m_side == DOASServedLoopsSide::Relief);
-  // The bus column is the one next to the mixer
-  const int busColumnLeft = isRelief ? 200 : 0;
-  const int busX = busColumnLeft + 50;
+}  // namespace
 
-  if (m_airLoopItems.empty()) {
-    const QRect box = isRelief ? QRect(10, 25, 230, 50) : QRect(60, 25, 230, 50);
-    painter->setPen(ductPen());
-    if (isRelief) {
-      painter->drawLine(box.right(), 50, 300, 50);
-    } else {
-      painter->drawLine(0, 50, box.left(), 50);
-    }
-    painter->setBrush(Qt::NoBrush);
-    painter->setPen(QPen(QColor(128, 128, 128), 2, Qt::DashLine, Qt::RoundCap));
-    painter->drawRoundedRect(box, 5.0, 5.0);
-
-    QFont font = painter->font();
-    font.setPixelSize(14);
-    painter->setFont(font);
-    painter->setPen(QPen(Qt::black, 1));
-    painter->drawText(box, Qt::AlignCenter, QCoreApplication::translate("openstudio::DOASScene", "No Served Air Loops"));
+void DOASSplitterItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) {
+  if (numberBranches() != 1) {
+    SplitterItem::paint(painter, option, widget);
     return;
   }
+  GridItem::paint(painter, option, widget);
+  paintSingleBranch(painter, IddObjectType::OS_AirLoopHVAC_ZoneSplitter);
+}
+
+void DOASMixerItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) {
+  if (numberBranches() != 1) {
+    MixerItem::paint(painter, option, widget);
+    return;
+  }
+  GridItem::paint(painter, option, widget);
+  paintSingleBranch(painter, IddObjectType::OS_AirLoopHVAC_ZoneMixer);
+}
+
+// DOASCenterItem
+
+DOASCenterItem::DOASCenterItem(const model::AirLoopHVACDedicatedOutdoorAirSystem& doas, QGraphicsItem* parent) : GridItem(parent) {
+  setModelObject(doas);
+}
+
+void DOASCenterItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* /*option*/, QWidget* /*widget*/) {
+  // Same as SystemCenterItem::paint, for a single duct
+  painter->setRenderHint(QPainter::Antialiasing, true);
+  painter->setPen(QPen(Qt::black, 4, Qt::NoPen, Qt::RoundCap));
+  painter->setBrush(QBrush(Qt::lightGray, Qt::SolidPattern));
+  painter->drawRect(0, 0, 100, 101);
+  painter->drawRect((m_hLength - 1) * 100, 0, 100, 101);
 
   painter->setPen(ductPen());
-  // Bus from the first to the last served loop
-  const int lastRowCenter = ((static_cast<int>(m_airLoopItems.size()) - 1) * 100) + 50;
-  painter->drawLine(busX, 50, busX, lastRowCenter);
-  for (int row = 0; row < static_cast<int>(m_airLoopItems.size()); ++row) {
-    const int y = (row * 100) + 50;
-    if (isRelief) {
-      painter->drawLine(busColumnLeft, y, busX, y);
-    } else {
-      painter->drawLine(busX, y, busColumnLeft + 100, y);
-    }
+  painter->drawLine(50, 0, 50, 100);
+  painter->drawLine(((m_hLength - 1) * 100) + 50, 0, ((m_hLength - 1) * 100) + 50, 100);
+  painter->drawPixmap(((m_hLength - 1) * 100) + 37.5, 25, 25, 25, QPixmap(":/images/arrow.png"));
+
+  painter->setPen(QPen(Qt::black, 1, Qt::DashLine, Qt::RoundCap));
+  painter->drawLine(0, 50, m_hLength * 100, 50);
+
+  painter->rotate(180);
+  painter->drawPixmap(-62, -75, 25, 25, QPixmap(":/images/arrow.png"));
+  painter->rotate(-180);
+
+  if (m_highlight) {
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(QBrush(QColor(127, 127, 127, 127)));
+    painter->drawRect(0, 0, m_hLength * 100, 100);
   }
-  // Connection to the mixer, on the first row
-  if (isRelief) {
-    painter->drawLine(busX, 50, 300, 50);
-  } else {
-    painter->drawLine(0, 50, busX, 50);
-  }
+
+  QFont font = painter->font();
+  font.setPixelSize(20);
+  painter->setFont(font);
+  painter->setPen(QPen(Qt::black, 1, Qt::SolidLine, Qt::RoundCap));
+  painter->drawText(QRect(110, 21, 400, 25), Qt::AlignBottom, QCoreApplication::translate("openstudio::DOASScene", "Outdoor Air Equipment"));
+  painter->drawText(QRect(110, 52, 400, 25), Qt::AlignTop, QCoreApplication::translate("openstudio::DOASScene", "Served Air Loops"));
 }
 
 // DOASSystemItem
 
-DOASSystemItem::DOASSystemItem(const model::AirLoopHVACDedicatedOutdoorAirSystem& doas, QGraphicsScene* scene)
-  : m_oaSystemItem(nullptr), m_reliefLoopsItem(nullptr), m_oaLoopsItem(nullptr) {
+DOASSystemItem::DOASSystemItem(const model::AirLoopHVACDedicatedOutdoorAirSystem& doas, QGraphicsScene* scene) {
   setEnableHighlight(false);
 
   // Add to the scene before creating the children, so they get connected to the scene's signals
   scene->addItem(this);
 
+  // Laid out like an AirLoopHVAC (see SupplySideItem, SystemCenterItem and DemandSideItem), with the DOAS outdoor air system
+  // on the supply side and the served air loops as the demand side branches. The DOAS has no supply/demand nodes, splitter
+  // or mixer of its own (the forward translator creates them), so these are drawn without model objects and accept no drops.
+  // Only the outdoor air and relief branches of the outdoor air system can be edited.
+
   const std::vector<model::AirLoopHVAC> airLoops = doas.airLoops();
+  // Plus the placeholder branch, always shown like an air loop's demand side drop zone
+  const int numberBranches = static_cast<int>(airLoops.size()) + 1;
 
+  // Demand side columns: left vertical, spacer, mixer, branches, splitter, spacer, right vertical
+  const int width = 6 + DOASAirLoopItem::hGridLength;
+
+  // Supply side: the outdoor air system on the supply inlet branch, as on an air loop
   model::AirLoopHVACOutdoorAirSystem oaSystem = doas.airLoopHVACOutdoorAirSystem();
-  m_oaSystemItem = new OASystemItem(oaSystem, this);
+  auto* oaSystemItem = new OASystemItem(oaSystem, this);
   // Clicking the mixer inspects the DOAS itself rather than its (mostly ignored) outdoor air system
-  m_oaSystemItem->setMixerModelObject(doas);
+  oaSystemItem->setMixerModelObject(doas);
+  oaSystemItem->setGridPos(1, 0);
 
-  const int mixerRow = m_oaSystemItem->mixerGridRow();
+  const int supplyRow = oaSystemItem->mixerGridRow();
 
-  m_reliefLoopsItem = new DOASServedLoopsItem(airLoops, DOASServedLoopsSide::Relief, this);
-  m_reliefLoopsItem->setGridPos(0, mixerRow);
+  auto* supplyLeftElbow = new OneFourStraightItem(this);
+  supplyLeftElbow->setGridPos(0, supplyRow);
+  auto* supplyInletNode = new TwoFourNodeItem(this);
+  supplyInletNode->setGridPos(0, supplyRow + 1);
 
-  m_oaSystemItem->setGridPos(DOASServedLoopsItem::hGridLength, 0);
+  for (int i = 1 + oaSystemItem->getHGridLength(); i < width - 1; ++i) {
+    auto* straightItem = new OneThreeStraightItem(this);
+    straightItem->setGridPos(i, supplyRow);
+  }
 
-  m_oaLoopsItem = new DOASServedLoopsItem(airLoops, DOASServedLoopsSide::OutdoorAir, this);
-  m_oaLoopsItem->setGridPos(DOASServedLoopsItem::hGridLength + m_oaSystemItem->getHGridLength(), mixerRow);
+  auto* supplyRightElbow = new ThreeFourStraightItem(this);
+  supplyRightElbow->setGridPos(width - 1, supplyRow);
+  auto* supplyOutletNode = new TwoFourNodeItem(this);
+  supplyOutletNode->setGridPos(width - 1, supplyRow + 1);
 
-  setHGridLength((2 * DOASServedLoopsItem::hGridLength) + m_oaSystemItem->getHGridLength());
-  setVGridLength(std::max(m_oaSystemItem->getVGridLength(), mixerRow + m_oaLoopsItem->getVGridLength()));
+  // Center
+  const int centerRow = supplyRow + 2;
+  auto* centerItem = new DOASCenterItem(doas, this);
+  centerItem->setHGridLength(width);
+  centerItem->setGridPos(0, centerRow);
+
+  // Demand side: relief air from the served loops is collected by the mixer on the left, outdoor air distributed by the splitter on the right
+  const int demandRow = centerRow + 1;
+  const int branchesRow = demandRow + 1;
+  const int midpoint = numberBranches - 1;
+
+  auto* demandOutletNode = new TwoFourNodeItem(this);
+  demandOutletNode->setGridPos(0, demandRow);
+  auto* leftVertical = new VerticalBranchItem(std::vector<model::ModelObject>(), this);
+  leftVertical->setPadding(midpoint);
+  leftVertical->setGridPos(0, branchesRow);
+  auto* demandLeftElbow = new OneTwoStraightItem(this);
+  demandLeftElbow->setGridPos(0, branchesRow + midpoint);
+
+  auto* outletSpacer = new OneThreeStraightItem(this);
+  outletSpacer->setGridPos(1, branchesRow + midpoint);
+
+  // Clicking the mixer or the splitter selects the DOAS, whose inspector lists the air loops it can serve
+  const QString chooseToolTip = QCoreApplication::translate("openstudio::DOASScene", "Click to choose the air loops served by %1")
+                                  .arg(QString::fromStdString(doas.nameString()));
+
+  auto* mixerItem = new DOASMixerItem(this);
+  mixerItem->setModelObject(doas);
+  mixerItem->setNumberBranches(numberBranches);
+  mixerItem->setToolTip(chooseToolTip);
+  mixerItem->setGridPos(2, branchesRow);
+
+  int row = branchesRow;
+  for (const auto& airLoop : airLoops) {
+    auto* airLoopItem = new DOASAirLoopItem(airLoop, this);
+    airLoopItem->setGridPos(3, row);
+    row += 2;
+  }
+
+  // Same look as a demand side drop zone, but nothing can be dropped on it
+  auto* placeholder = new HorizontalBranchItem(std::vector<model::ModelObject>(), this);
+  placeholder->setIsDropZone(true);
+  placeholder->setAcceptDrops(false);
+  placeholder->setPadding(DOASAirLoopItem::hGridLength);
+  placeholder->setText(QCoreApplication::translate("openstudio::DOASScene", "Click on the splitter or mixer to choose the served Air Loops"));
+  placeholder->setGridPos(3, row);
+
+  auto* splitterItem = new DOASSplitterItem(this);
+  splitterItem->setModelObject(doas);
+  splitterItem->setNumberBranches(numberBranches);
+  splitterItem->setToolTip(chooseToolTip);
+  splitterItem->setGridPos(3 + DOASAirLoopItem::hGridLength, branchesRow);
+
+  auto* inletSpacer = new OneThreeStraightItem(this);
+  inletSpacer->setGridPos(4 + DOASAirLoopItem::hGridLength, branchesRow + midpoint);
+
+  auto* demandRightElbow = new TwoThreeStraightItem(this);
+  demandRightElbow->setGridPos(width - 1, branchesRow + midpoint);
+  auto* rightVertical = new VerticalBranchItem(std::vector<model::ModelObject>(), this);
+  rightVertical->setPadding(midpoint);
+  rightVertical->setGridPos(width - 1, branchesRow);
+  auto* demandInletNode = new TwoFourNodeItem(this);
+  demandInletNode->setGridPos(width - 1, demandRow);
+
+  setHGridLength(width);
+  setVGridLength(branchesRow + (2 * numberBranches) - 1);
 }
 
-void DOASSystemItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* /*option*/, QWidget* /*widget*/) {
-  paintBackground(painter, m_hLength, m_vLength);
+void DOASSystemItem::paint(QPainter* /*painter*/, const QStyleOptionGraphicsItem* /*option*/, QWidget* /*widget*/) {
+  // Like SystemItem, the background is left to the children
 }
 
 // DOASScene
