@@ -6,6 +6,7 @@
 #ifndef OPENSTUDIO_MAINWINDOW_HPP
 #define OPENSTUDIO_MAINWINDOW_HPP
 
+#include <QList>
 #include <QMainWindow>
 
 #include "AnalyticsHelper.hpp"
@@ -209,6 +210,9 @@ class MainWindow : public QMainWindow
   VerticalTabWidget* m_verticalTabWidget;
 
   QSplitter* m_mainSplitter;
+
+  // Splitter sizes saved when the sidebar is closed, so they can be restored when it reopens
+  QList<int> m_lastSidebarSizes;
 
   AnalyticsHelper* m_analyticsHelper;
 
