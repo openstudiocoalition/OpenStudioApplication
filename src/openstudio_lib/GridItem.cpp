@@ -44,6 +44,8 @@
 #include <openstudio/model/AirLoopHVACOutdoorAirSystem_Impl.hpp>
 #include <openstudio/model/AirLoopHVAC.hpp>
 #include <openstudio/model/AirLoopHVAC_Impl.hpp>
+#include <openstudio/model/AirLoopHVACDedicatedOutdoorAirSystem.hpp>
+#include <openstudio/model/AirLoopHVACDedicatedOutdoorAirSystem_Impl.hpp>
 #include <openstudio/model/AirLoopHVACSupplyPlenum.hpp>
 #include <openstudio/model/AirLoopHVACSupplyPlenum_Impl.hpp>
 #include <openstudio/model/AirLoopHVACReturnPlenum.hpp>
@@ -242,8 +244,10 @@ void ModelObjectGraphicsItem::setModelObject(model::OptionalModelObject modelObj
 
   if (auto comp_ = m_modelObject->optionalCast<model::HVACComponent>()) {
     setAcceptDrops(true);
-    // A HeatPumpAirToWater operation mode isn't removable by itself, but can be taken off its loop
-    setDeletable(comp_->isRemovable() || heatPumpAirToWaterForMode(comp_.get()));
+    // A HeatPumpAirToWater operation mode isn't removable by itself, but can be taken off its loop.
+    // Nodes are never deleted directly: Node::isRemovable() is true off a loop, eg in a DOAS outdoor air system
+    const bool isNode = comp_->optionalCast<model::Node>().has_value();
+    setDeletable(!isNode && (comp_->isRemovable() || heatPumpAirToWaterForMode(comp_.get())));
     if (isNotSplitterMixerNodesPred(comp_.get())) {
       setDraggable(true);
     }
@@ -1917,9 +1921,6 @@ OASupplyBranchItem::OASupplyBranchItem(const std::vector<model::ModelObject>& su
     } else if (boost::optional<model::Node> comp = supplyIt->optionalCast<model::Node>()) {
       GridItem* gridItem = new OAStraightNodeItem(this);
       gridItem->setModelObject(comp->optionalCast<model::ModelObject>());
-      if (comp->isRemovable()) {
-        gridItem->setDeletable(true);
-      }
       m_gridItems.push_back(gridItem);
 
       if ((reliefIt < reliefModelObjects.end()) && (!reliefIt->optionalCast<model::AirToAirComponent>())) {
@@ -2010,9 +2011,6 @@ OAReliefBranchItem::OAReliefBranchItem(const std::vector<model::ModelObject>& re
     } else if (boost::optional<model::Node> comp = reliefIt->optionalCast<model::Node>()) {
       GridItem* gridItem = new OAStraightNodeItem(this);
       gridItem->setModelObject(comp->optionalCast<model::ModelObject>());
-      if (comp->isRemovable()) {
-        gridItem->setDeletable(true);
-      }
       m_gridItems.push_back(gridItem);
       if ((supplyIt < supplyModelObjects.end()) && (!supplyIt->optionalCast<model::AirToAirComponent>())) {
         ++supplyIt;
@@ -2288,8 +2286,28 @@ void OAEndNodeItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* /*o
   painter->setPen(QPen(Qt::black, 4, Qt::SolidLine, Qt::RoundCap));
   painter->setBrush(QBrush(Qt::lightGray, Qt::SolidPattern));
   painter->drawLine(50, 50, 50, 100);
+  if (m_linkedModelObject) {
+    // Up to the link item
+    painter->drawLine(50, 15, 50, 50);
+  }
   setZValue(1);
   painter->drawEllipse(43, 43, 15, 15);
+}
+
+void OAEndNodeItem::setLinkedModelObject(const model::ModelObject& linkedModelObject) {
+  m_linkedModelObject = linkedModelObject;
+
+  auto* linkItem = new LinkItem(this);
+  linkItem->setPos(40, 5);
+  linkItem->setToolTip(tr("Go to %1").arg(QString::fromStdString(linkedModelObject.nameString())));
+  connect(linkItem, &LinkItem::mouseClicked, this, [this]() {
+    if (m_linkedModelObject && !m_linkedModelObject->handle().isNull()) {
+      model::ModelObject linked = m_linkedModelObject.get();
+      emit innerNodeClicked(linked);
+    }
+  });
+
+  update();
 }
 
 TwoFiveNodeItem::TwoFiveNodeItem(QGraphicsItem* parent) : GridItem(parent) {}
@@ -2542,19 +2560,39 @@ OASystemItem::OASystemItem(model::AirLoopHVACOutdoorAirSystem& oaSystem, QGraphi
     m_reliefNodeItem(new OAEndNodeItem(this)) {
   m_oaMixerItem->setModelObject(oaSystem);
   m_oaMixerItem->setDraggable(false);
+  // Both streams normally end with their outboard node, drawn separately below. Guard against a broken model where a stream
+  // is empty (e.g. its outboard node was deleted), which would otherwise make an invalid iterator range and crash
   std::vector<model::ModelObject> oaComponents = oaSystem.oaComponents();
-  std::vector<model::ModelObject> oaBranchComponents(oaComponents.begin() + 1, oaComponents.end());
+  std::vector<model::ModelObject> oaBranchComponents;
+  if (!oaComponents.empty()) {
+    oaBranchComponents.assign(oaComponents.begin() + 1, oaComponents.end());
+  }
 
   std::vector<model::ModelObject> reliefComponents = oaSystem.reliefComponents();
-  std::vector<model::ModelObject> reliefBranchComponents(reliefComponents.begin(), reliefComponents.end() - 1);
+  std::vector<model::ModelObject> reliefBranchComponents;
+  if (!reliefComponents.empty()) {
+    reliefBranchComponents.assign(reliefComponents.begin(), reliefComponents.end() - 1);
+  }
   std::reverse(oaBranchComponents.begin(), oaBranchComponents.end());
 
   m_reliefBranch = new OAReliefBranchItem(reliefBranchComponents, oaBranchComponents, this);
   m_oaBranch = new OASupplyBranchItem(oaBranchComponents, reliefBranchComponents, this);
 
-  m_oaNodeItem->setModelObject(oaSystem.outboardOANode().get());
+  if (boost::optional<model::Node> oaNode = oaSystem.outboardOANode()) {
+    m_oaNodeItem->setModelObject(oaNode.get());
+  }
 
-  m_reliefNodeItem->setModelObject(oaSystem.outboardReliefNode().get());
+  if (boost::optional<model::Node> reliefNode = oaSystem.outboardReliefNode()) {
+    m_reliefNodeItem->setModelObject(reliefNode.get());
+  }
+
+  // The outdoor air of an air loop served by a DOAS comes from (and its relief air goes to) the DOAS: link both ends to it
+  if (boost::optional<model::AirLoopHVAC> airLoop = oaSystem.airLoopHVAC()) {
+    if (boost::optional<model::AirLoopHVACDedicatedOutdoorAirSystem> doas = airLoop->airLoopHVACDedicatedOutdoorAirSystem()) {
+      m_oaNodeItem->setLinkedModelObject(doas.get());
+      m_reliefNodeItem->setLinkedModelObject(doas.get());
+    }
+  }
 
   layout();
 }
@@ -2573,6 +2611,16 @@ void OASystemItem::layout() {
 }
 
 void OASystemItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) {}
+
+void OASystemItem::setMixerModelObject(const model::ModelObject& modelObject) {
+  m_oaMixerItem->setModelObject(modelObject);
+  // Drop the remove button the outdoor air system may have set
+  m_oaMixerItem->setDeletable(false);
+}
+
+int OASystemItem::mixerGridRow() const {
+  return m_oaMixerItem->getYGridPos();
+}
 
 SplitterItem::SplitterItem(QGraphicsItem* parent) : GridItem(parent), m_numberBranches(1), m_firstDuct1Index(0), m_firstDuct2Index(0) {}
 

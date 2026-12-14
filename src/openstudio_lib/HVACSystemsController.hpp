@@ -30,6 +30,7 @@ namespace model {
 
 class HVACComponent;
 class AirLoopHVAC;
+class AirLoopHVACDedicatedOutdoorAirSystem;
 class SetpointManagerScheduled;
 class PlantLoop;
 class AvailabilityManagerAssignmentList;
@@ -95,13 +96,15 @@ class HVACSystemsController
   model::Model model() const;
 
   // Indicates what object or system to display
-  // This handle may correspond to a Loop, a ModelObject, such as a WaterUseConnection object,
+  // This handle may correspond to a Loop, an AirLoopHVACDedicatedOutdoorAirSystem, a ModelObject such as a WaterUseConnection object,
   // or it may be NULL when displaying the service hot water overview.
   QString currentHandle() const;
 
   void setCurrentHandle(const QString& handle);
 
   boost::optional<model::Loop> currentLoop() const;
+
+  boost::optional<model::AirLoopHVACDedicatedOutdoorAirSystem> currentDOAS() const;
 
   void clearSceneSelection();
 

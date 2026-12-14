@@ -1066,6 +1066,10 @@ void MainRightColumnController::configureForHVACSystemsSubTab(int subTabID) {
   myModelList->addModelObjectType(IddObjectType::OS_Chiller_Absorption_Indirect, tr("Chiller - Indirect Absorption"));
   myModelList->addModelObjectCategoryPlaceholder(tr("Chillers"));
 
+  // Air Loops, to drag onto a Dedicated Outdoor Air System
+  myModelList->addModelObjectType(IddObjectType::OS_AirLoopHVAC, tr("Air Loop HVAC"));
+  myModelList->addModelObjectCategoryPlaceholder(tr("Air Loops"));
+
   // Zones
   myModelList->addModelObjectType(IddObjectType::OS_ThermalZone, tr("Thermal Zone"));
   myModelList->addModelObjectCategoryPlaceholder(tr("Zones"));

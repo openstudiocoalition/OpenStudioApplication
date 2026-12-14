@@ -15,6 +15,8 @@
 #include "../shared_gui_components/OSItem.hpp"
 #include "OSDocument.hpp"
 #include "ZoneChooserView.hpp"
+#include "DOASInspectorView.hpp"
+#include <openstudio/model/AirLoopHVACDedicatedOutdoorAirSystem_Impl.hpp>
 #include "EMSInspectorView.hpp"
 #include "../utilities/HeatPumpAirToWaterPlacement.hpp"
 
@@ -599,6 +601,18 @@ void InspectorView::layoutModelObject(openstudio::model::OptionalModelObject& mo
 
       connect(static_cast<ZoneHVACPackagedTerminalHeatPumpInspectorView*>(m_currentView),
               &ZoneHVACPackagedTerminalHeatPumpInspectorView::removeFromLoopClicked, this, &InspectorView::removeFromLoopClicked);
+    } else if (modelObject->optionalCast<model::AirLoopHVACDedicatedOutdoorAirSystem>()) {
+      if (m_currentView) {
+        delete m_currentView;
+      }
+
+      m_currentView = new DOASInspectorView();
+      connect(this, &InspectorView::toggleUnitsClicked, m_currentView, &BaseInspectorView::toggleUnitsClicked);
+      connect(this, &InspectorView::toggleDisplayAdditionalPropsClicked, m_currentView, &BaseInspectorView::toggleDisplayAdditionalPropsClicked);
+
+      m_currentView->layoutModelObject(modelObject.get(), readOnly, displayIP, displayAdditionalProps);
+
+      m_vLayout->addWidget(m_currentView);
     } else if (heatPumpAirToWaterForMode(modelObject.get())) {
       if (m_currentView) {
         delete m_currentView;
