@@ -32,7 +32,8 @@ jobs:
           tar xfz $CPPCHECK_VERSION.tar.gz
           mkdir build
           cd build
-          cmake -DCMAKE_BUILD_TYPE=Release ../cppcheck-$CPPCHECK_VERSION/
+          # cppcheck 2.9 declares a cmake_minimum_required below 3.5, which CMake 4 rejects unless given a policy minimum
+          cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 ../cppcheck-$CPPCHECK_VERSION/
           make -j $(nproc)
           sudo make install
 
