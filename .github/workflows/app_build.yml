@@ -218,8 +218,13 @@ jobs:
             brew uninstall --force bicep || true
             brew untap aws/tap azure/bicep || true
 
-            echo "Using brew to install ninja"
-            brew install md5sha1sum ccache
+            # On the Intel runners, Homebrew builds ccache and all its dependencies (python, z3...) from source, which takes over
+            # an hour: use ccache's prebuilt universal binary instead
+            echo "Installing prebuilt ccache"
+            CCACHE_VERSION=4.14.4
+            curl -fsSL https://github.com/ccache/ccache/releases/download/v${CCACHE_VERSION}/ccache-${CCACHE_VERSION}-darwin.tar.gz | tar xz -C $RUNNER_TEMP
+            echo "$RUNNER_TEMP/ccache-${CCACHE_VERSION}-darwin" >> $GITHUB_PATH
+            export PATH="$RUNNER_TEMP/ccache-${CCACHE_VERSION}-darwin:$PATH"
 
             ccache --set-config=cache_dir=$CCACHE_DIR
             ccache --set-config=max_size=500M
