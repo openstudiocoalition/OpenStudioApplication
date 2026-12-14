@@ -39,7 +39,7 @@ class MainRightColumnController : public OSQObjectController
  public:
   MainRightColumnController(const model::Model& model, const openstudio::path& resourcesPath);
 
-  virtual ~MainRightColumnController(){};
+  virtual ~MainRightColumnController() {};
 
   HorizontalTabWidget* mainRightColumnView() const;
 
@@ -97,6 +97,8 @@ class MainRightColumnController : public OSQObjectController
   void configureForThermalZonesSubTab(int subTabID);
 
   void configureForHVACSystemsSubTab(int subTabID);
+
+  void configureForElectricLoadCenterSubTab(int subTabID);
 
   void configureForOutputVariablesSubTab(int subTabID);
 
