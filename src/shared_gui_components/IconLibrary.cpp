@@ -50,6 +50,7 @@ IconLibrary::IconLibrary() {
   m_icons[openstudio::IddObjectType(openstudio::IddObjectType::OS_AirLoopHVAC_OutdoorAirSystem).value()] = new QPixmap(":/images/OAMixer.png");
   m_icons[openstudio::IddObjectType(openstudio::IddObjectType::OS_AirLoopHVAC_DedicatedOutdoorAirSystem).value()] =
     new QPixmap(":/images/OAMixer.png");
+  m_icons[openstudio::IddObjectType(openstudio::IddObjectType::OS_AirLoopHVAC).value()] = new QPixmap(":/images/air_loop.png");
   m_icons[openstudio::IddObjectType(openstudio::IddObjectType::OS_AirLoopHVAC_UnitaryCoolOnly).value()] = new QPixmap(":/images/DXCoolingCoil.png");
   m_icons[openstudio::IddObjectType(openstudio::IddObjectType::OS_AirLoopHVAC_UnitaryHeatPump_AirToAir).value()] =
     new QPixmap(":/images/heat_pump3.png");
@@ -513,6 +514,7 @@ IconLibrary::IconLibrary() {
     new QPixmap(":/images/mini_icons/OAMixer.png");
   m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_AirLoopHVAC_DedicatedOutdoorAirSystem).value()] =
     new QPixmap(":/images/mini_icons/OAMixer.png");
+  m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_AirLoopHVAC).value()] = new QPixmap(":/images/air_loop.png");
   m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_AirLoopHVAC_UnitaryHeatPump_AirToAir).value()] =
     new QPixmap(":/images/mini_icons/heat_pump3.png");
   m_miniIcons[openstudio::IddObjectType(openstudio::IddObjectType::OS_AirLoopHVAC_UnitaryHeatPump_AirToAir_MultiSpeed).value()] =
