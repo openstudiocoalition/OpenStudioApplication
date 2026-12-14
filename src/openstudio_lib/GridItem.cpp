@@ -242,8 +242,10 @@ void ModelObjectGraphicsItem::setModelObject(model::OptionalModelObject modelObj
 
   if (auto comp_ = m_modelObject->optionalCast<model::HVACComponent>()) {
     setAcceptDrops(true);
-    // A HeatPumpAirToWater operation mode isn't removable by itself, but can be taken off its loop
-    setDeletable(comp_->isRemovable() || heatPumpAirToWaterForMode(comp_.get()));
+    // A HeatPumpAirToWater operation mode isn't removable by itself, but can be taken off its loop.
+    // Nodes are never deleted directly: Node::isRemovable() is true off a loop, eg in a DOAS outdoor air system
+    const bool isNode = comp_->optionalCast<model::Node>().has_value();
+    setDeletable(!isNode && (comp_->isRemovable() || heatPumpAirToWaterForMode(comp_.get())));
     if (isNotSplitterMixerNodesPred(comp_.get())) {
       setDraggable(true);
     }
@@ -1917,9 +1919,6 @@ OASupplyBranchItem::OASupplyBranchItem(const std::vector<model::ModelObject>& su
     } else if (boost::optional<model::Node> comp = supplyIt->optionalCast<model::Node>()) {
       GridItem* gridItem = new OAStraightNodeItem(this);
       gridItem->setModelObject(comp->optionalCast<model::ModelObject>());
-      if (comp->isRemovable()) {
-        gridItem->setDeletable(true);
-      }
       m_gridItems.push_back(gridItem);
 
       if ((reliefIt < reliefModelObjects.end()) && (!reliefIt->optionalCast<model::AirToAirComponent>())) {
@@ -2010,9 +2009,6 @@ OAReliefBranchItem::OAReliefBranchItem(const std::vector<model::ModelObject>& re
     } else if (boost::optional<model::Node> comp = reliefIt->optionalCast<model::Node>()) {
       GridItem* gridItem = new OAStraightNodeItem(this);
       gridItem->setModelObject(comp->optionalCast<model::ModelObject>());
-      if (comp->isRemovable()) {
-        gridItem->setDeletable(true);
-      }
       m_gridItems.push_back(gridItem);
       if ((supplyIt < supplyModelObjects.end()) && (!supplyIt->optionalCast<model::AirToAirComponent>())) {
         ++supplyIt;
@@ -2573,6 +2569,16 @@ void OASystemItem::layout() {
 }
 
 void OASystemItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) {}
+
+void OASystemItem::setMixerModelObject(const model::ModelObject& modelObject) {
+  m_oaMixerItem->setModelObject(modelObject);
+  // Drop the remove button the outdoor air system may have set
+  m_oaMixerItem->setDeletable(false);
+}
+
+int OASystemItem::mixerGridRow() const {
+  return m_oaMixerItem->getYGridPos();
+}
 
 SplitterItem::SplitterItem(QGraphicsItem* parent) : GridItem(parent), m_numberBranches(1), m_firstDuct1Index(0), m_firstDuct2Index(0) {}
 

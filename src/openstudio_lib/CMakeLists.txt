@@ -55,6 +55,8 @@ set(${target_name}_SRC
   DefaultConstructionSetsView.hpp
   DesignDayGridView.cpp
   DesignDayGridView.hpp
+  DOASScene.cpp
+  DOASScene.hpp
   ElectricEquipmentInspectorView.cpp
   ElectricEquipmentInspectorView.hpp
   EMSInspectorView.hpp
@@ -403,6 +405,7 @@ set(${target_name}_moc
   DefaultConstructionSetsController.hpp
   DefaultConstructionSetsView.hpp
   DesignDayGridView.hpp
+  DOASScene.hpp
   ElectricEquipmentInspectorView.hpp
   EMSInspectorView.hpp
   FacilityExteriorEquipmentGridView.hpp
