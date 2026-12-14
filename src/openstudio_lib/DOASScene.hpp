@@ -106,6 +106,11 @@ class DOASScene : public GridScene
 
   void layoutLater();
 
+  // Serves the dropped object if it's an existing air loop that can be served, warns otherwise
+  void onItemDropped(const OSItemId& itemId);
+
+  void showWarning(const QString& text);
+
   model::AirLoopHVACDedicatedOutdoorAirSystem m_doas;
 
   bool m_dirty;

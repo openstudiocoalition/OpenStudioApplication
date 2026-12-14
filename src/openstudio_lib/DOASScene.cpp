@@ -5,6 +5,7 @@
 
 #include "DOASScene.hpp"
 #include "OSAppBase.hpp"
+#include "OSDocument.hpp"
 #include "../shared_gui_components/GraphicsItems.hpp"
 #include "../shared_gui_components/IconLibrary.hpp"
 
@@ -18,6 +19,8 @@
 #include <QCoreApplication>
 #include <QFontMetrics>
 #include <QGraphicsSceneMouseEvent>
+#include <QGraphicsView>
+#include <QMessageBox>
 #include <QPainter>
 #include <QTimer>
 
@@ -246,12 +249,11 @@ DOASSystemItem::DOASSystemItem(const model::AirLoopHVACDedicatedOutdoorAirSystem
     row += 2;
   }
 
-  // Same look as a demand side drop zone, but nothing can be dropped on it
+  // Like a demand side drop zone: accepts air loops dragged from My Model (see DOASScene::onItemDropped)
   auto* placeholder = new HorizontalBranchItem(std::vector<model::ModelObject>(), this);
   placeholder->setIsDropZone(true);
-  placeholder->setAcceptDrops(false);
   placeholder->setPadding(DOASAirLoopItem::hGridLength);
-  placeholder->setText(QCoreApplication::translate("openstudio::DOASScene", "Click on the splitter or mixer to choose the served Air Loops"));
+  placeholder->setText(QCoreApplication::translate("openstudio::DOASScene", "Drag From My Model"));
   placeholder->setGridPos(3, row);
 
   auto* splitterItem = new DOASSplitterItem(this);
@@ -289,7 +291,53 @@ DOASScene::DOASScene(const model::AirLoopHVACDedicatedOutdoorAirSystem& doas, QO
   // Served air loops are stored on the DOAS itself, so redraw when it changes
   m_doas.getImpl<detail::IdfObject_Impl>()->detail::IdfObject_Impl::onChange.connect<DOASScene, &DOASScene::onDOASChanged>(this);
 
+  // Drops on the placeholder branch, which has no model object
+  connect(this, static_cast<void (GridScene::*)(OSItemId)>(&GridScene::hvacComponentDropped), this, &DOASScene::onItemDropped);
+
   layout();
+}
+
+void DOASScene::onItemDropped(const OSItemId& itemId) {
+  if (m_doas.handle().isNull()) {
+    return;
+  }
+
+  boost::optional<model::AirLoopHVAC> airLoop;
+  OSDocument* doc = OSAppBase::instance()->currentDocument();
+  if (doc->fromModel(itemId)) {
+    if (boost::optional<model::ModelObject> modelObject = doc->getModelObject(itemId)) {
+      airLoop = modelObject->optionalCast<model::AirLoopHVAC>();
+    }
+  }
+
+  if (!airLoop) {
+    showWarning(tr("A Dedicated Outdoor Air System can only serve an existing air loop: drag one from the My Model tab."));
+    return;
+  }
+
+  const QString airLoopName = QString::fromStdString(airLoop->nameString());
+
+  // Checked here because AirLoopHVACDedicatedOutdoorAirSystem::addAirLoop returns true without adding it
+  if (boost::optional<model::AirLoopHVACDedicatedOutdoorAirSystem> currentDOAS = airLoop->airLoopHVACDedicatedOutdoorAirSystem()) {
+    if (currentDOAS->handle() != m_doas.handle()) {
+      showWarning(tr("%1 is already served by %2.").arg(airLoopName, QString::fromStdString(currentDOAS->nameString())));
+    }
+    return;
+  }
+
+  if (!airLoop->airLoopHVACOutdoorAirSystem()) {
+    showWarning(tr("%1 has no outdoor air system, so it can't be served by a Dedicated Outdoor Air System. Add one to it first.").arg(airLoopName));
+    return;
+  }
+
+  if (!m_doas.addAirLoop(airLoop.get())) {
+    showWarning(tr("Could not add %1 to %2.").arg(airLoopName, QString::fromStdString(m_doas.nameString())));
+  }
+}
+
+void DOASScene::showWarning(const QString& text) {
+  QWidget* parent = views().isEmpty() ? nullptr : views().front();
+  QMessageBox::warning(parent, tr("Dedicated Outdoor Air System"), text);
 }
 
 model::AirLoopHVACDedicatedOutdoorAirSystem DOASScene::doas() const {
