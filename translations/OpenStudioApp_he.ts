@@ -28294,49 +28294,44 @@ in Preferences</source>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1591"/>
         <source>S</source>
-        <translation>ש</translation>
+        <comment>Sunday abbreviation</comment>
+        <translation>א׳</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1599"/>
         <source>M</source>
+        <comment>Monday abbreviation</comment>
         <translation>ב׳</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1607"/>
         <source>T</source>
-        <translation>ת</translation>
+        <comment>Tuesday abbreviation</comment>
+        <translation>ג׳</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1615"/>
         <source>W</source>
-        <translation>ד</translation>
+        <comment>Wednesday abbreviation</comment>
+        <translation>ד׳</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1624"/>
         <source>T</source>
-        <translation>ת</translation>
+        <comment>Thursday abbreviation</comment>
+        <translation>ה׳</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1633"/>
         <source>F</source>
-        <translation>ה</translation>
+        <comment>Friday abbreviation</comment>
+        <translation>ו׳</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1641"/>
         <source>S</source>
-        <translation>ש</translation>
-    </message>
-    <message>
-        <source>M</source>
-        <translation>ב׳</translation>
-    </message>
-    <message>
-        <source>W</source>
-        <translation>ד</translation>
-    </message>
-    <message>
-        <source>F</source>
-        <translation>ה</translation>
+        <comment>Saturday abbreviation</comment>
+        <translation>ש׳</translation>
     </message>
 </context>
 <context>

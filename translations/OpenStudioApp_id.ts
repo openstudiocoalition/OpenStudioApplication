@@ -28229,49 +28229,44 @@ di Preferensi</translation>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1591"/>
         <source>S</source>
-        <translation>S</translation>
+        <comment>Sunday abbreviation</comment>
+        <translation>Min</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1599"/>
         <source>M</source>
-        <translation>M</translation>
+        <comment>Monday abbreviation</comment>
+        <translation>Sen</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1607"/>
         <source>T</source>
-        <translation>T</translation>
+        <comment>Tuesday abbreviation</comment>
+        <translation>Sel</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1615"/>
         <source>W</source>
-        <translation>R</translation>
+        <comment>Wednesday abbreviation</comment>
+        <translation>Rab</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1624"/>
         <source>T</source>
-        <translation>T</translation>
+        <comment>Thursday abbreviation</comment>
+        <translation>Kam</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1633"/>
         <source>F</source>
-        <translation>J</translation>
+        <comment>Friday abbreviation</comment>
+        <translation>Jum</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1641"/>
         <source>S</source>
-        <translation>S</translation>
-    </message>
-    <message>
-        <source>M</source>
-        <translation>M</translation>
-    </message>
-    <message>
-        <source>W</source>
-        <translation>R</translation>
-    </message>
-    <message>
-        <source>F</source>
-        <translation>J</translation>
+        <comment>Saturday abbreviation</comment>
+        <translation>Sab</translation>
     </message>
 </context>
 <context>
