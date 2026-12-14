@@ -230,8 +230,8 @@ DOASSystemItem::DOASSystemItem(const model::AirLoopHVACDedicatedOutdoorAirSystem
   outletSpacer->setGridPos(1, branchesRow + midpoint);
 
   // Clicking the mixer or the splitter selects the DOAS, whose inspector lists the air loops it can serve
-  const QString chooseToolTip = QCoreApplication::translate("openstudio::DOASScene", "Click to choose the air loops served by %1")
-                                  .arg(QString::fromStdString(doas.nameString()));
+  const QString chooseToolTip =
+    QCoreApplication::translate("openstudio::DOASScene", "Click to choose the air loops served by %1").arg(QString::fromStdString(doas.nameString()));
 
   auto* mixerItem = new DOASMixerItem(this);
   mixerItem->setModelObject(doas);
@@ -281,8 +281,7 @@ void DOASSystemItem::paint(QPainter* /*painter*/, const QStyleOptionGraphicsItem
 
 // DOASScene
 
-DOASScene::DOASScene(const model::AirLoopHVACDedicatedOutdoorAirSystem& doas, QObject* parent)
-  : GridScene(parent), m_doas(doas), m_dirty(true) {
+DOASScene::DOASScene(const model::AirLoopHVACDedicatedOutdoorAirSystem& doas, QObject* parent) : GridScene(parent), m_doas(doas), m_dirty(true) {
   connect(OSAppBase::instance(), &OSAppBase::workspaceObjectAddedPtr, this, &DOASScene::addedWorkspaceObject, Qt::QueuedConnection);
 
   m_doas.model().getImpl<model::detail::Model_Impl>()->removeWorkspaceObjectPtr.connect<DOASScene, &DOASScene::removedWorkspaceObject>(this);
@@ -337,8 +336,8 @@ void DOASScene::addedWorkspaceObject(std::shared_ptr<openstudio::detail::Workspa
   }
 }
 
-void DOASScene::removedWorkspaceObject(std::shared_ptr<openstudio::detail::WorkspaceObject_Impl> /*wPtr*/,
-                                       const openstudio::IddObjectType& /*type*/, const openstudio::UUID& /*uuid*/) {
+void DOASScene::removedWorkspaceObject(std::shared_ptr<openstudio::detail::WorkspaceObject_Impl> /*wPtr*/, const openstudio::IddObjectType& /*type*/,
+                                       const openstudio::UUID& /*uuid*/) {
   layoutLater();
 }
 

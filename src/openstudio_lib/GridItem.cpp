@@ -44,6 +44,8 @@
 #include <openstudio/model/AirLoopHVACOutdoorAirSystem_Impl.hpp>
 #include <openstudio/model/AirLoopHVAC.hpp>
 #include <openstudio/model/AirLoopHVAC_Impl.hpp>
+#include <openstudio/model/AirLoopHVACDedicatedOutdoorAirSystem.hpp>
+#include <openstudio/model/AirLoopHVACDedicatedOutdoorAirSystem_Impl.hpp>
 #include <openstudio/model/AirLoopHVACSupplyPlenum.hpp>
 #include <openstudio/model/AirLoopHVACSupplyPlenum_Impl.hpp>
 #include <openstudio/model/AirLoopHVACReturnPlenum.hpp>
@@ -2284,8 +2286,28 @@ void OAEndNodeItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* /*o
   painter->setPen(QPen(Qt::black, 4, Qt::SolidLine, Qt::RoundCap));
   painter->setBrush(QBrush(Qt::lightGray, Qt::SolidPattern));
   painter->drawLine(50, 50, 50, 100);
+  if (m_linkedModelObject) {
+    // Up to the link item
+    painter->drawLine(50, 15, 50, 50);
+  }
   setZValue(1);
   painter->drawEllipse(43, 43, 15, 15);
+}
+
+void OAEndNodeItem::setLinkedModelObject(const model::ModelObject& linkedModelObject) {
+  m_linkedModelObject = linkedModelObject;
+
+  auto* linkItem = new LinkItem(this);
+  linkItem->setPos(40, 5);
+  linkItem->setToolTip(tr("Go to %1").arg(QString::fromStdString(linkedModelObject.nameString())));
+  connect(linkItem, &LinkItem::mouseClicked, this, [this]() {
+    if (m_linkedModelObject && !m_linkedModelObject->handle().isNull()) {
+      model::ModelObject linked = m_linkedModelObject.get();
+      emit innerNodeClicked(linked);
+    }
+  });
+
+  update();
 }
 
 TwoFiveNodeItem::TwoFiveNodeItem(QGraphicsItem* parent) : GridItem(parent) {}
@@ -2551,6 +2573,14 @@ OASystemItem::OASystemItem(model::AirLoopHVACOutdoorAirSystem& oaSystem, QGraphi
   m_oaNodeItem->setModelObject(oaSystem.outboardOANode().get());
 
   m_reliefNodeItem->setModelObject(oaSystem.outboardReliefNode().get());
+
+  // The outdoor air of an air loop served by a DOAS comes from (and its relief air goes to) the DOAS: link both ends to it
+  if (boost::optional<model::AirLoopHVAC> airLoop = oaSystem.airLoopHVAC()) {
+    if (boost::optional<model::AirLoopHVACDedicatedOutdoorAirSystem> doas = airLoop->airLoopHVACDedicatedOutdoorAirSystem()) {
+      m_oaNodeItem->setLinkedModelObject(doas.get());
+      m_reliefNodeItem->setLinkedModelObject(doas.get());
+    }
+  }
 
   layout();
 }
