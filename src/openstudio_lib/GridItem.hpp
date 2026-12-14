@@ -830,6 +830,12 @@ class OASystemItem : public GridItem
  public:
   explicit OASystemItem(model::AirLoopHVACOutdoorAirSystem& oaSystem, QGraphicsItem* parent = nullptr);
 
+  // Make the mixer select another object than the outdoor air system, e.g. the AirLoopHVACDedicatedOutdoorAirSystem wrapping it
+  void setMixerModelObject(const model::ModelObject& modelObject);
+
+  // Grid row (relative to this item) of the mixer, where the return/mixed air stream connects
+  int mixerGridRow() const;
+
  protected:
   void layout();
 
