@@ -723,6 +723,24 @@ void HVACLayoutController::removeModelObject(model::ModelObject& modelObject) {
     }
   }
 
+  // A DOAS supplies its air loops through their outdoor air systems (the forward translator requires one): removing it
+  // takes the air loop off the DOAS, after confirmation
+  if (boost::optional<model::AirLoopHVACOutdoorAirSystem> oaSystem = modelObject.optionalCast<model::AirLoopHVACOutdoorAirSystem>()) {
+    if (boost::optional<model::AirLoopHVAC> airLoop = oaSystem->airLoopHVAC()) {
+      if (boost::optional<model::AirLoopHVACDedicatedOutdoorAirSystem> doas = airLoop->airLoopHVACDedicatedOutdoorAirSystem()) {
+        const QMessageBox::StandardButton answer =
+          QMessageBox::question(m_hvacSystemsController->hvacSystemsView(), tr("Remove Outdoor Air System"),
+                                tr("%1 is served by %2, which needs its outdoor air system.\n\nRemove %1 from %2 and delete its outdoor air system?")
+                                  .arg(QString::fromStdString(airLoop->nameString()), QString::fromStdString(doas->nameString())),
+                                QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+        if (answer != QMessageBox::Yes) {
+          return;
+        }
+        doas->removeAirLoop(airLoop.get());
+      }
+    }
+  }
+
   if (loop) {
     if (boost::optional<model::WaterToWaterComponent> comp = modelObject.optionalCast<model::WaterToWaterComponent>()) {
       boost::optional<model::PlantLoop> plant = comp->plantLoop();
