@@ -28176,49 +28176,44 @@ in Preferences</source>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1591"/>
         <source>S</source>
-        <translation>Σ</translation>
+        <comment>Sunday abbreviation</comment>
+        <translation>Κυ</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1599"/>
         <source>M</source>
-        <translation>Δ</translation>
+        <comment>Monday abbreviation</comment>
+        <translation>Δε</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1607"/>
         <source>T</source>
-        <translation>T</translation>
+        <comment>Tuesday abbreviation</comment>
+        <translation>Τρ</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1615"/>
         <source>W</source>
-        <translation>Τ</translation>
+        <comment>Wednesday abbreviation</comment>
+        <translation>Τε</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1624"/>
         <source>T</source>
-        <translation>T</translation>
+        <comment>Thursday abbreviation</comment>
+        <translation>Πε</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1633"/>
         <source>F</source>
-        <translation>Π</translation>
+        <comment>Friday abbreviation</comment>
+        <translation>Πα</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1641"/>
         <source>S</source>
-        <translation>Σ</translation>
-    </message>
-    <message>
-        <source>M</source>
-        <translation>Δ</translation>
-    </message>
-    <message>
-        <source>W</source>
-        <translation>Τ</translation>
-    </message>
-    <message>
-        <source>F</source>
-        <translation>Π</translation>
+        <comment>Saturday abbreviation</comment>
+        <translation>Σα</translation>
     </message>
 </context>
 <context>
