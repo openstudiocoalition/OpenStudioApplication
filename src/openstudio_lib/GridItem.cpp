@@ -2560,19 +2560,31 @@ OASystemItem::OASystemItem(model::AirLoopHVACOutdoorAirSystem& oaSystem, QGraphi
     m_reliefNodeItem(new OAEndNodeItem(this)) {
   m_oaMixerItem->setModelObject(oaSystem);
   m_oaMixerItem->setDraggable(false);
+  // Both streams normally end with their outboard node, drawn separately below. Guard against a broken model where a stream
+  // is empty (e.g. its outboard node was deleted), which would otherwise make an invalid iterator range and crash
   std::vector<model::ModelObject> oaComponents = oaSystem.oaComponents();
-  std::vector<model::ModelObject> oaBranchComponents(oaComponents.begin() + 1, oaComponents.end());
+  std::vector<model::ModelObject> oaBranchComponents;
+  if (!oaComponents.empty()) {
+    oaBranchComponents.assign(oaComponents.begin() + 1, oaComponents.end());
+  }
 
   std::vector<model::ModelObject> reliefComponents = oaSystem.reliefComponents();
-  std::vector<model::ModelObject> reliefBranchComponents(reliefComponents.begin(), reliefComponents.end() - 1);
+  std::vector<model::ModelObject> reliefBranchComponents;
+  if (!reliefComponents.empty()) {
+    reliefBranchComponents.assign(reliefComponents.begin(), reliefComponents.end() - 1);
+  }
   std::reverse(oaBranchComponents.begin(), oaBranchComponents.end());
 
   m_reliefBranch = new OAReliefBranchItem(reliefBranchComponents, oaBranchComponents, this);
   m_oaBranch = new OASupplyBranchItem(oaBranchComponents, reliefBranchComponents, this);
 
-  m_oaNodeItem->setModelObject(oaSystem.outboardOANode().get());
+  if (boost::optional<model::Node> oaNode = oaSystem.outboardOANode()) {
+    m_oaNodeItem->setModelObject(oaNode.get());
+  }
 
-  m_reliefNodeItem->setModelObject(oaSystem.outboardReliefNode().get());
+  if (boost::optional<model::Node> reliefNode = oaSystem.outboardReliefNode()) {
+    m_reliefNodeItem->setModelObject(reliefNode.get());
+  }
 
   // The outdoor air of an air loop served by a DOAS comes from (and its relief air goes to) the DOAS: link both ends to it
   if (boost::optional<model::AirLoopHVAC> airLoop = oaSystem.airLoopHVAC()) {

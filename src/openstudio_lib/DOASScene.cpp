@@ -24,7 +24,6 @@
 #include <QPainter>
 #include <QTimer>
 
-#include <algorithm>
 #include <vector>
 
 namespace openstudio {
