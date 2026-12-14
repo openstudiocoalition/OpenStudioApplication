@@ -915,6 +915,17 @@ void HVACSystemsController::addToModel(AddToModelEnum addToModelEnum) {
 
       break;
     }
+    case ADDTOMODEL_DOAS: {
+      // An outdoor air system on no air loop, wrapped by the DOAS. Its ControllerOutdoorAir is required but not translated
+      model::ControllerOutdoorAir controllerOutdoorAir(m_model);
+      model::AirLoopHVACOutdoorAirSystem oaSystem(m_model, controllerOutdoorAir);
+      model::AirLoopHVACDedicatedOutdoorAirSystem doas(oaSystem);
+
+      // Not a Loop: select it directly
+      m_currentHandle = toQString(doas.handle());
+
+      break;
+    }
     case ADDTOMODEL_PLANTLOOP: {
       model::PlantLoop plantLoop(m_model);
 
