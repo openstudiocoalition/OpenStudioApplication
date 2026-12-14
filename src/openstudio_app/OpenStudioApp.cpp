@@ -1058,6 +1058,16 @@ bool OpenStudioApp::notify(QObject* receiver, QEvent* event) {
 }
 
 bool OpenStudioApp::event(QEvent* event) {
+  // On macOS, Cmd-Q / Dock Quit go through QEvent::Quit, which tries to close all windows.
+  // MainWindow::closeEvent always ignores the close (it only closes the document), which would cancel the quit (#381).
+  // So close the document ourselves first (prompting to save), then let the base class quit.
+  if (event->type() == QEvent::Quit) {
+    if (m_osDocument && !closeDocument()) {
+      // User cancelled the save prompt
+      event->ignore();
+      return true;
+    }
+  }
   return OSAppBase::event(event);
 }
 
