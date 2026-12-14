@@ -528,6 +528,12 @@ class OAEndNodeItem : public GridItem
   explicit OAEndNodeItem(QGraphicsItem* parent = nullptr);
 
   void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget = nullptr) override;
+
+  // Shows a link above the node, which goes to `linkedModelObject` when clicked (e.g. the DOAS serving the air loop)
+  void setLinkedModelObject(const model::ModelObject& linkedModelObject);
+
+ private:
+  boost::optional<model::ModelObject> m_linkedModelObject;
 };
 
 class OAAirToAirItem : public GridItem

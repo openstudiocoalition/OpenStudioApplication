@@ -795,6 +795,13 @@ void HVACLayoutController::goToOtherLoop(model::ModelObject& modelObject) {
     return;
   }
 
+  // From the outboard nodes of an air loop served by a DOAS
+  if (boost::optional<model::AirLoopHVACDedicatedOutdoorAirSystem> doas = modelObject.optionalCast<model::AirLoopHVACDedicatedOutdoorAirSystem>()) {
+    m_hvacSystemsController->setCurrentHandle(toQString(doas->handle()));
+
+    return;
+  }
+
   boost::optional<model::Loop> t_currentLoop = m_hvacSystemsController->currentLoop();
 
   if (t_currentLoop) {
