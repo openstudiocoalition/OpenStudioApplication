@@ -35,6 +35,21 @@ quint16 freePort() {
   return port;
 }
 
+// Makes the server answer every request with a 200 (like the measure manager's GET /). It is serviced by the event loop of this thread,
+// which waitForStarted runs while it polls
+void answerOk(QTcpServer& server) {
+  QObject::connect(&server, &QTcpServer::newConnection, &server, [&server]() {
+    while (QTcpSocket* socket = server.nextPendingConnection()) {
+      QObject::connect(socket, &QTcpSocket::readyRead, socket, [socket]() {
+        socket->readAll();
+        socket->write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}");
+        socket->disconnectFromHost();
+      });
+      QObject::connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
+    }
+  });
+}
+
 }  // namespace
 
 TEST_F(OpenStudioLibFixture, MeasureManager_WaitForStarted_NoServer) {
@@ -45,7 +60,7 @@ TEST_F(OpenStudioLibFixture, MeasureManager_WaitForStarted_NoServer) {
   timer.start();
   EXPECT_FALSE(measureManager.waitForStarted(1000));
   EXPECT_FALSE(measureManager.isStarted());
-  // Must honor the time budget: at most one extra per-request timeout (1 s) past it
+  // Must honor the time budget (it stops right at it, ~1 s here); 3 s leaves slack for slow CI machines
   EXPECT_LT(timer.elapsed(), 3000);
 }
 
@@ -71,18 +86,9 @@ TEST_F(OpenStudioLibFixture, MeasureManager_WaitForStarted_ServerStartsLate) {
   const quint16 port = freePort();
 
   QTcpServer httpServer;
-  QObject::connect(&httpServer, &QTcpServer::newConnection, [&httpServer]() {
-    while (QTcpSocket* socket = httpServer.nextPendingConnection()) {
-      QObject::connect(socket, &QTcpSocket::readyRead, socket, [socket]() {
-        socket->readAll();
-        socket->write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}");
-        socket->disconnectFromHost();
-      });
-      QObject::connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
-    }
-  });
+  answerOk(httpServer);
   // waitForStarted processes events on this thread, so the timer fires and the server gets serviced while it polls
-  QTimer::singleShot(300, &httpServer, [&httpServer, port]() { ASSERT_TRUE(httpServer.listen(QHostAddress::LocalHost, port)); });
+  QTimer::singleShot(300, &httpServer, [&httpServer, port]() { EXPECT_TRUE(httpServer.listen(QHostAddress::LocalHost, port)); });
 
   MeasureManager measureManager(nullptr);
   measureManager.setUrl(localUrl(port));
@@ -98,4 +104,31 @@ TEST_F(OpenStudioLibFixture, MeasureManager_WaitForStarted_ServerStartsLate) {
   timer.restart();
   EXPECT_TRUE(measureManager.waitForStarted(10000));
   EXPECT_LT(timer.elapsed(), 100);
+}
+
+// Restart of a crashed measure manager: setUrl points to a new server, which must be waited for again instead of reusing
+// the "started" state of the old one
+TEST_F(OpenStudioLibFixture, MeasureManager_SetUrl_ResetsStarted) {
+  QTcpServer firstServer;
+  answerOk(firstServer);
+  ASSERT_TRUE(firstServer.listen(QHostAddress::LocalHost));
+
+  MeasureManager measureManager(nullptr);
+  measureManager.setUrl(localUrl(firstServer.serverPort()));
+  EXPECT_TRUE(measureManager.waitForStarted(5000));
+  EXPECT_TRUE(measureManager.isStarted());
+
+  // New server not listening yet
+  measureManager.setUrl(localUrl(freePort()));
+  EXPECT_FALSE(measureManager.isStarted());
+  EXPECT_FALSE(measureManager.waitForStarted(500));
+
+  // New server up
+  QTcpServer secondServer;
+  answerOk(secondServer);
+  ASSERT_TRUE(secondServer.listen(QHostAddress::LocalHost));
+  measureManager.setUrl(localUrl(secondServer.serverPort()));
+  EXPECT_FALSE(measureManager.isStarted());
+  EXPECT_TRUE(measureManager.waitForStarted(5000));
+  EXPECT_TRUE(measureManager.isStarted());
 }

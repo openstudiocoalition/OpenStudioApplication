@@ -72,6 +72,10 @@ QUrl MeasureManager::url() const {
 
 void MeasureManager::setUrl(const QUrl& url) {
   m_url = url;
+  // A new URL means a (re)started server, possibly not listening yet: the next request must wait for it again.
+  // Otherwise, after a restart of a crashed measure manager, a request sent before it listens gets a refused connection,
+  // which on macOS 27 with Qt <= 6.10 is reported as connected and hangs (#899)
+  m_started = false;
 }
 
 void MeasureManager::setResourcesPath(const openstudio::path& resourcesPath) {
