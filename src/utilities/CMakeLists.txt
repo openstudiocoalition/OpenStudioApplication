@@ -8,8 +8,6 @@ CONFIGURE_FILE_WITH_CHECKSUM("OpenStudioApplicationPathHelpers.cxx.in" "${CMAKE_
 set(${target_name}_src
   OpenStudioApplicationPathHelpers.hpp
   ${CMAKE_CURRENT_BINARY_DIR}/OpenStudioApplicationPathHelpers.cxx
-  RemoteBCLNLR.hpp
-  RemoteBCLNLR.cpp
   CloneFixup.hpp
   CloneFixup.cpp
   HeatPumpAirToWaterPlacement.hpp
@@ -28,7 +26,6 @@ set(${target_name}_test_src
 set(${target_name}_depends
   openstudio::openstudiolib
   boost::boost
-  cpprestsdk::cpprestsdk
 )
 
 add_library(${target_name} STATIC
