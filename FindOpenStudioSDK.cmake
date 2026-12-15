@@ -1,12 +1,12 @@
 set(OPENSTUDIO_VERSION_MAJOR 3)
-set(OPENSTUDIO_VERSION_MINOR 11)
+set(OPENSTUDIO_VERSION_MINOR 12)
 set(OPENSTUDIO_VERSION_PATCH 0)
 set(OPENSTUDIO_VERSION "${OPENSTUDIO_VERSION_MAJOR}.${OPENSTUDIO_VERSION_MINOR}.${OPENSTUDIO_VERSION_PATCH}")
 
 #If this is an official release, leave this "", otherwise put for eg '-rc1'
-set(OPENSTUDIO_VERSION_PRERELEASE "")
+set(OPENSTUDIO_VERSION_PRERELEASE "-rc1")
 # Enter SHA, always, eg "+79857912c4"
-set(OPENSTUDIO_VERSION_SHA "+241b8abb4d")
+set(OPENSTUDIO_VERSION_SHA "+3bcd0c3d06")
 
 # Paths where the cmake-downloaded archives will be put
 set(OPENSTUDIO_ARCHIVE_DIR "${PROJECT_BINARY_DIR}/OpenStudio-${OPENSTUDIO_VERSION}")
@@ -17,9 +17,9 @@ set(OPENSTUDIO_EXT "tar.gz")
 if(APPLE)
   set(OPENSTUDIO_PLATFORM "Darwin-${ARCH}")
   if(ARCH MATCHES "arm64")
-    set(OPENSTUDIO_EXPECTED_HASH 92145ffe9f13c8fee1df48a0f781e280)
+    set(OPENSTUDIO_EXPECTED_HASH TDB_TODO_TBD)
   else()
-    set(OPENSTUDIO_EXPECTED_HASH 001c938919ef5cbbeed4b3e2411d9796)
+    set(OPENSTUDIO_EXPECTED_HASH 4fa4be323dd9286796ba895e8c83c4dc)
   endif()
 
 elseif(UNIX)
@@ -28,27 +28,21 @@ elseif(UNIX)
     # The Ubuntu 24.04 package is the newest one, and also works on later versions (eg 26.04)
     set(OPENSTUDIO_PLATFORM "Ubuntu-24.04-${ARCH}")
     if (ARCH MATCHES "arm64")
-      set(OPENSTUDIO_EXPECTED_HASH 628d58dddf83034866ec38c2ff522736)
+      set(OPENSTUDIO_EXPECTED_HASH b60b2b6bccf1c0287a8c2f4f1ec007a3)
     else()
-      set(OPENSTUDIO_EXPECTED_HASH e761fe3678fd906a50e16a54dab10cd1)
-    endif()
-  elseif(LSB_RELEASE_VERSION_SHORT MATCHES "22.04")
-    if (ARCH MATCHES "arm64")
-      set(OPENSTUDIO_EXPECTED_HASH 361b01db5caf7086e6730b3b0063f104)
-    else()
-      set(OPENSTUDIO_EXPECTED_HASH 7d4071fe910e5297b66f66ee74754fa6)
+      set(OPENSTUDIO_EXPECTED_HASH a959e8acbe06349d68b858b6fef4d6ef)
     endif()
   elseif(LSB_RELEASE_ID_SHORT MATCHES "AlmaLinux")
     if (ARCH MATCHES "arm64")
       message(FATAL_ERROR "OpenStudio SDK for AlmaLinux is only built for x86_64")
     endif()
-    set(OPENSTUDIO_EXPECTED_HASH a578519e4c7537a7ad730006f1ffeb79)
-  else()
-    message(FATAL_ERROR "OpenStudio SDK no longer provides packages for Ubuntu < 22.04")
+    set(OPENSTUDIO_EXPECTED_HASH def182a799dbc91accf8308e9baddb5f)
+  else() # e.g., 18.04, 20.04, 22.04
+    message(FATAL_ERROR "OpenStudio SDK no longer provides packages for Ubuntu < 24.04")
   endif()
 
 elseif(WIN32)
-  set(OPENSTUDIO_EXPECTED_HASH eb366f8a64a20977bb5976ebdcccf513)
+  set(OPENSTUDIO_EXPECTED_HASH f14b7eddc1d8fc538ab757bdb5cf6c50)
   set(OPENSTUDIO_PLATFORM "Windows")
 endif()
 
@@ -74,7 +68,9 @@ else()
   # Not found: no problem, we download it
   # base link for release builds
   set(OPENSTUDIO_BASELINK_RELEASE
-    "https://github.com/NatLabRockies/OpenStudio/releases/download/v${OPENSTUDIO_VERSION}${OPENSTUDIO_VERSION_PRERELEASE}/"
+    # TODO: TEMPORARY, point back to NatLabRockies once the official release is out
+    # "https://github.com/NatLabRockies/OpenStudio/releases/download/v${OPENSTUDIO_VERSION}${OPENSTUDIO_VERSION_PRERELEASE}/"
+    "https://github.com/jmarrec/OpenStudio/releases/download/v${OPENSTUDIO_VERSION}${OPENSTUDIO_VERSION_PRERELEASE}/"
     CACHE STRING "Base link to where the openstudio archives are hosted" FORCE)
 
   if (WIN32)
