@@ -54,6 +54,7 @@
 #include <QNetworkAccessManager>
 #include <QNetworkRequest>
 #include <QNetworkReply>
+#include <QElapsedTimer>
 #include <QThread>
 #include <QJsonObject>
 #include <QJsonDocument>
@@ -88,10 +89,15 @@ bool MeasureManager::waitForStarted(int msec) {
   QUrl thisUrl;
   QNetworkAccessManager manager;
 
-  const int msecPerLoop = 20;
-  const int numTries = msec / msecPerLoop;
+  // A single ping must never be able to block forever: on macOS 27 with Qt <= 6.10, a refused connection (server not listening yet)
+  // is reported as connected, and the reply then never finishes (#899). So each ping gets its own timeout, after which it is aborted
+  // and retried, and the overall budget is wall-clock time rather than a number of tries.
+  constexpr int msecPerLoop = 20;
+  constexpr int msecPerRequest = 1000;
+  QElapsedTimer totalTimer;
+  totalTimer.start();
   int current = 0;
-  while (!success && current < numTries) {
+  while (!success && !totalTimer.hasExpired(msec)) {
 
     // m_url may change if measure manager is restarted
     thisUrl = m_url;
@@ -105,8 +111,15 @@ bool MeasureManager::waitForStarted(int msec) {
     // connect(reply, SIGNAL(sslErrors(QList<QSslError>)), this, SLOT(sslErrors(QList<QSslError>)));
     // connect(reply, SIGNAL(sslErrors(QList<QSslError>)), reply, SLOT(ignoreSslErrors()));
 
+    QElapsedTimer requestTimer;
+    requestTimer.start();
     while (reply->isRunning()) {
       Application::instance().processEvents();
+      if (requestTimer.hasExpired(msecPerRequest) || totalTimer.hasExpired(msec)) {
+        LOG(Debug, "Measure manager ping #" << current << " did not complete in " << requestTimer.elapsed() << " ms, aborting it");
+        reply->abort();  // Synchronously finishes the reply with OperationCanceledError
+        break;
+      }
     }
 
     auto error = reply->error();
@@ -133,7 +146,8 @@ bool MeasureManager::waitForStarted(int msec) {
   if (success) {
     m_started = true;
   } else {
-    LOG(Error, "Measure manager server failed to start. Was looking at URL=" << toString(thisUrl.toString()));
+    LOG(Error, "Measure manager server failed to start after " << current << " tries in " << totalTimer.elapsed()
+                                                               << " ms. Was looking at URL=" << toString(thisUrl.toString()));
   }
 
   return m_started;
