@@ -67,7 +67,7 @@ C4Container
   Container(shared_gui, "shared_gui_components", "C++ static library", "Reusable widgets: grid system, form controls, measure manager, BCL dialogs, user settings. Target: openstudio_shared_gui")
   Container(model_editor, "model_editor", "C++ static library", "Generic IDD-driven model object inspector; AccessPolicyStore (field-level access policies for IDD objects). Target: openstudio_modeleditor")
   Container(qt_utils, "openstudio_qt_utils", "C++ static library", "Qt/OpenStudio primitives: string/UUID/path conversions, Application singleton, OSProgressBar, Qt metatype registration for SDK types. Target: openstudio_qt_utils")
-  Container(bimserver, "bimserver", "C++ static library", "BIMserver connection and project import via cpprestsdk/WebSocket. Target: openstudio_bimserver")
+  Container(bimserver, "bimserver", "C++ static library", "BIMserver connection and project import via Qt Network. Target: openstudio_bimserver")
   Container(utilities, "utilities", "C++ static/header library", "Runtime path resolution for SDK CLI, EnergyPlus, Radiance. Target: openstudioapp_utilities")
 
   Rel(app_exe, openstudio_lib, "Links; creates OSDocument and MainWindow")
