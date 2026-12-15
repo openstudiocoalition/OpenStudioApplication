@@ -93,8 +93,7 @@ find_package(libxml2)
 find_package(jsoncpp)
 find_package(fmt)
 find_package(SQLite3)
-find_package(cpprestsdk)
-find_package(websocketpp)
+find_package(httplib)
 find_package(Boost)
 find_package(geographiclib)
 find_package(TinyGLTF)
@@ -485,14 +484,12 @@ endif()
 
 if(WIN32)
   add_definitions(-DNOMINMAX)
-  # Set the BOOST_USE_WINAPI_VERSION to Windows10
-  add_compile_definitions(BOOST_USE_WINAPI_VERSION=BOOST_WINAPI_VERSION_WIN7)
+  # Set the BOOST_USE_WINAPI_VERSION to Windows10: aligns with OpenStudio SDK, and cpp-httplib requires Windows10 or later
+  add_compile_definitions(BOOST_USE_WINAPI_VERSION=BOOST_WINAPI_VERSION_WIN10)
   # This will also align _WIN32_WINNT and WINVER
   # add_compile_definitions(BOOST_USE_WINDOWS_H) # Getting a confict with `typedef GUID UUID` from windows.h
   add_compile_definitions(BOOST_WINAPI_DEFINE_VERSION_MACROS)
   add_compile_definitions(WIN32_LEAN_AND_MEAN) # That excludes stuff that's not used too often, including the GUID stuff
-  # TODO: remove when possible, see https://github.com/microsoft/cpprestsdk/issues/1768
-  add_compile_definitions(_SILENCE_STDEXT_ARR_ITERS_DEPRECATION_WARNING)
 endif()
 
 # Check version of gcc
