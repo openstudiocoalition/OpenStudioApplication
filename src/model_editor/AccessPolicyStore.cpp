@@ -221,7 +221,8 @@ bool AccessPolicyStore::loadFile(openstudio::filesystem::ifstream& file) {
     return false;
   }
 
-  return loadFile(openstudio::filesystem::read(file));
+  const std::vector<char> data = openstudio::filesystem::read(file);
+  return loadFile(QByteArray(data.data(), static_cast<qsizetype>(data.size())));
 }
 
 bool AccessPolicyStore::loadFile(const openstudio::path& path) {
