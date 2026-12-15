@@ -8,18 +8,10 @@
 
 #include <openstudio/utilities/core/Logger.hpp>
 
+#include <atomic>
+#include <future>
 #include <string>
 #include <vector>
-
-#if (defined(__GNUC__))
-#  pragma GCC diagnostic push
-#  pragma GCC diagnostic ignored "-Wnon-virtual-dtor"
-#endif
-#define _TURN_OFF_PLATFORM_STRING
-#include <cpprest/http_client.h>
-#if (defined(__GNUC__))
-#  pragma GCC diagnostic pop
-#endif
 
 namespace modeleditor {
 
@@ -85,11 +77,13 @@ class GithubReleases
 
   std::string m_orgName;
   std::string m_repoName;
-  bool m_finished;
-  bool m_error;
+  std::atomic<bool> m_finished;
+  std::atomic<bool> m_error;
   std::vector<GithubRelease> m_releases;
 
-  boost::optional<pplx::task<void>> m_httpResponse;
+  std::future<void> m_httpResponse;
+
+  void fetchReleases();
 
   void processReply(const std::string& reply);
 

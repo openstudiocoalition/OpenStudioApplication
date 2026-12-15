@@ -9,11 +9,12 @@
 
 #include <openstudio/utilities/core/Assert.hpp>
 #include <openstudio/utilities/core/Compare.hpp>
-#include <openstudio/utilities/core/System.hpp>
 
 #include <json/json.h>
 
-using namespace utility::conversions;
+#include <httplib.h>
+
+#include <chrono>
 
 namespace modeleditor {
 
@@ -50,14 +51,34 @@ std::string GithubRelease::downloadUrl() const {
 
 GithubReleases::GithubReleases(const std::string& orgName, const std::string& repoName)
   : m_orgName(orgName), m_repoName(repoName), m_finished(false), m_error(false) {
+  m_httpResponse = std::async(std::launch::async, [this]() { fetchReleases(); });
+}
 
-  web::http::client::http_client_config config;
-  config.set_validate_certificates(false);
+void GithubReleases::fetchReleases() {
+  constexpr int timeOutSeconds = 60;
+  try {
+    httplib::Client cli("https://api.github.com");
+    cli.enable_server_certificate_verification(false);
+    cli.set_follow_location(true);
+    cli.set_connection_timeout(timeOutSeconds, 0);
+    cli.set_read_timeout(timeOutSeconds, 0);
+    cli.set_write_timeout(timeOutSeconds, 0);
 
-  web::http::client::http_client client(to_string_t(apiUrl()), config);
-  m_httpResponse = client.request(web::http::methods::GET)
-                     .then([](web::http::http_response resp) { return resp.extract_utf8string(); })
-                     .then([this](const std::string& xml) { processReply(xml); });
+    const std::string path = std::string("/repos/") + orgName() + std::string("/") + repoName() + std::string("/releases");
+    auto res = cli.Get(path, httplib::Headers{{"Accept", "application/vnd.github+json"}});
+    if (!res) {
+      LOG(Error, "GithubReleases request to '" << apiUrl() << "' failed: " << httplib::to_string(res.error()));
+    } else if (res->status != httplib::StatusCode::OK_200) {
+      LOG(Error, "GithubReleases request to '" << apiUrl() << "' returned HTTP status " << res->status);
+    } else {
+      processReply(res->body);
+      return;
+    }
+  } catch (const std::exception& e) {
+    LOG(Error, "GithubReleases request to '" << apiUrl() << "' threw: " << e.what());
+  }
+  m_error = true;
+  m_finished = true;
 }
 
 std::string GithubReleases::orgName() const {
@@ -69,29 +90,16 @@ std::string GithubReleases::repoName() const {
 }
 
 bool GithubReleases::waitForFinished(int msec) const {
-  int msecPerLoop = 20;
-  int numTries = msec / msecPerLoop;
-  int current = 0;
-  while (true) {
-    // if no request was made and the optional is empty return
-    if (!m_httpResponse) {
-      return false;
-    }
-
-    if (m_httpResponse->is_done()) {
-      return true;
-    }
-
-    openstudio::System::msleep(msecPerLoop);
-
-    if (current > numTries) {
-      LOG(Warn, "waitForFinished timeout");
-      break;
-    }
-
-    ++current;
+  // if no request was made return
+  if (!m_httpResponse.valid()) {
+    return false;
   }
 
+  if (m_httpResponse.wait_for(std::chrono::milliseconds(msec)) == std::future_status::ready) {
+    return true;
+  }
+
+  LOG(Warn, "waitForFinished timeout");
   return false;
 }
 
@@ -137,10 +145,6 @@ std::string GithubReleases::apiUrl() const {
 
 void GithubReleases::processReply(const std::string& reply) {
 
-  // finished after this
-  m_finished = true;
-  m_error = false;
-
   Json::CharReaderBuilder rbuilder;
   std::istringstream ss(reply);
   Json::Value root;
@@ -149,6 +153,7 @@ void GithubReleases::processReply(const std::string& reply) {
   if (!parsingSuccessful) {
     LOG(Error, "GithubReleases reply: '" << reply << "' cannot be processed, " << formattedErrors);
     m_error = true;
+    m_finished = true;
     return;
   }
 
@@ -184,6 +189,10 @@ void GithubReleases::processReply(const std::string& reply) {
 
     m_releases.push_back(GithubRelease(tagName, preRelease, downloadCount, url));
   }
+
+  // set last, since finished() may be polled from another thread
+  m_error = false;
+  m_finished = true;
 }
 
 // prints releases and number of downloads

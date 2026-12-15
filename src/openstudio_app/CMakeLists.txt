@@ -281,6 +281,7 @@ endif()
 set(depends
   openstudio_lib
   openstudio_bimserver
+  httplib::httplib
 )
 
 target_link_libraries(${target_name} ${depends})
