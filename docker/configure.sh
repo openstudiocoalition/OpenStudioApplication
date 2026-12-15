@@ -32,13 +32,15 @@ echo "  curl:   $(curl --version | head -1)"
 echo "---------------------"
 
 # -- SDK paths (must match FindOpenStudioSDK.cmake) --------------------------
-SDK_VERSION="3.11.0"
-SDK_SHA="+241b8abb4d"
-SDK_PLATFORM="Ubuntu-22.04-x86_64"   # matches FindOpenStudioSDK.cmake: ${LSB_RELEASE_ID_SHORT}-${LSB_RELEASE_VERSION_SHORT}-${ARCH}
-SDK_BASENAME="OpenStudio-${SDK_VERSION}${SDK_SHA}-${SDK_PLATFORM}"
+SDK_VERSION="3.12.0"
+SDK_PRERELEASE="-rc1"
+SDK_SHA="+3bcd0c3d06"
+SDK_PLATFORM="Ubuntu-24.04-x86_64"   # matches FindOpenStudioSDK.cmake: Ubuntu >= 24.04 uses the Ubuntu-24.04 package
+SDK_BASENAME="OpenStudio-${SDK_VERSION}${SDK_PRERELEASE}${SDK_SHA}-${SDK_PLATFORM}"
 SDK_DIR="build/OpenStudio-${SDK_VERSION}"            # created in workspace
 SDK_DEST="${SDK_DIR}/${SDK_BASENAME}"                # where CMake looks
-SDK_URL="https://github.com/NatLabRockies/OpenStudio/releases/download/v${SDK_VERSION}/${SDK_BASENAME}.tar.gz"
+# TODO: TEMPORARY, point back to NatLabRockies once the official release is out (keep in sync with FindOpenStudioSDK.cmake)
+SDK_URL="https://github.com/jmarrec/OpenStudio/releases/download/v${SDK_VERSION}${SDK_PRERELEASE}/${SDK_BASENAME}.tar.gz"
 
 echo "  SDK_DEST: ${SDK_DEST}"
 echo "  SDK_URL:  ${SDK_URL}"

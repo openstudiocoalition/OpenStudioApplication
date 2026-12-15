@@ -1,4 +1,4 @@
-FROM ubuntu:22.04
+FROM ubuntu:24.04
 
 ARG DEBIAN_FRONTEND=noninteractive
 
@@ -10,7 +10,7 @@ ARG QT_ARCH=linux_gcc_64
 # Layer 1: system packages
 RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential git curl wget ninja-build ccache \
-        cmake python3 python3-pip python3-dev \
+        cmake python3 python3-pip python3-dev python3-venv \
         mesa-common-dev libglu1-mesa-dev xvfb \
         libxkbcommon-x11-dev libgl1-mesa-dev chrpath \
         libxcb-icccm4 libxcb-keysyms1 libxcb-xkb1 libxcb-randr0 \
@@ -21,13 +21,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Layer 2: Python tools + Qt 6.11.0
+#   Ubuntu 24.04 marks the system Python as externally managed (PEP 668), so
+#   the Python tools (conan, aqtinstall, cmake) go in a venv put first on PATH.
 #   Use the PyPI release of aqtinstall (not git master) - the git+https
 #   workaround in app_build.yml is only required for Windows Qt 6.11.0 due to
 #   a directory-structure change (github.com/miurahr/aqtinstall/issues/1007).
 #   Linux is unaffected, so the stable PyPI release works here.
-RUN pip3 install --no-cache-dir setuptools --upgrade \
-    && pip3 install --no-cache-dir 'conan>2' \
-    && pip3 install --no-cache-dir aqtinstall \
+ENV VIRTUAL_ENV=/opt/venv
+ENV PATH="${VIRTUAL_ENV}/bin:${PATH}"
+RUN python3 -m venv ${VIRTUAL_ENV} \
+    && pip install --no-cache-dir setuptools --upgrade \
+    && pip install --no-cache-dir 'conan>2' \
+    && pip install --no-cache-dir aqtinstall \
     && aqt install-qt \
         --outputdir /opt/Qt \
         linux desktop ${QT_VERSION} ${QT_ARCH} \
@@ -40,10 +45,9 @@ RUN pip3 install --no-cache-dir setuptools --upgrade \
 #   FindOpenStudioSDK.cmake finds it there automatically.
 
 # Layer 3: Newer CMake
-#   Ubuntu 22.04 ships cmake 3.22, but Conan 2 generates CMakePresets.json
-#   version 4 which requires cmake >= 3.23.  Install via pip (small layer,
-#   keeps the Qt layer above cached).
-RUN pip3 install --no-cache-dir cmake
+#   Ubuntu 24.04 ships cmake 3.28; install the latest via pip to stay aligned
+#   with CI (small layer, keeps the Qt layer above cached).
+RUN pip install --no-cache-dir cmake
 
 ENV QT_INSTALL_DIR=/opt/Qt/${QT_VERSION}/gcc_64
 ENV PATH="/opt/Qt/${QT_VERSION}/gcc_64/bin:${PATH}"
