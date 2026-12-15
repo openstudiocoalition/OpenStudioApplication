@@ -121,6 +121,25 @@ using namespace openstudio::model;
 
 namespace openstudio {
 
+namespace {
+
+// Base URL to reach the measure manager server (`openstudio measure -s PORT`) on the given port.
+// The host must match what the SDK's MeasureManagerServer listens on (cpprestsdk http_listener in SDK <= 3.11):
+// * Windows: http.sys listener registered for "localhost" only, so a request addressed to 127.0.0.1 is rejected.
+// * Unix: listens on IPv4 0.0.0.0. "localhost" resolves to ::1 first, which is refused on every request, and on macOS 27 with
+//   Qt <= 6.10 a refused connection is misreported as connected, so the request hangs forever (#899). So use 127.0.0.1 directly.
+// TODO: with an OpenStudio SDK version after 3.11.0, 127.0.0.1 can probably be used on all platforms: the MeasureManagerServer
+// was ported from cpprestsdk to cpp-httplib, which binds 127.0.0.1 on all platforms (NatLabRockies/OpenStudio d6807959c0, 19f7df97b5)
+QString measureManagerUrlString(int port) {
+#if defined(Q_OS_WIN)
+  return QString("http://localhost:%1").arg(port);
+#else
+  return QString("http://127.0.0.1:%1").arg(port);
+#endif
+}
+
+}  // namespace
+
 bool TouchEater::eventFilter(QObject* obj, QEvent* event) {
   if (event->type() == QEvent::TouchBegin) {
     return true;
@@ -207,7 +226,8 @@ OpenStudioApp::OpenStudioApp(int& argc, char** argv)
   connect(&m_waitForMeasureManagerWatcher, &QFutureWatcher<void>::finished, this, &OpenStudioApp::onMeasureManagerAndLibraryReady);
   connect(&m_buildCompLibWatcher, &QFutureWatcher<std::vector<std::string>>::finished, this, &OpenStudioApp::onMeasureManagerAndLibraryReady);
 
-  auto waitForMeasureManagerFuture = QtConcurrent::run(&MeasureManager::waitForStarted, &measureManager(), 10000);
+  auto waitForMeasureManagerFuture =
+    QtConcurrent::run(&MeasureManager::waitForStarted, &measureManager(), MeasureManager::startupTimeoutMilliseconds);
   m_waitForMeasureManagerWatcher.setFuture(waitForMeasureManagerFuture);
 
   auto buildCompLibrariesFuture = QtConcurrent::run(&OpenStudioApp::buildCompLibraries, this);
@@ -248,7 +268,7 @@ void OpenStudioApp::onMeasureManagerAndLibraryReady() {
           // user can cancel out of this quit, turns into retry
           quit();
         }
-        measureManager().waitForStarted(10000);
+        measureManager().waitForStarted(MeasureManager::startupTimeoutMilliseconds);
         ++currentTry;
       }
       LOG(Info, "Recovered from Measure Manager problem, managed to start it on try " << currentTry
@@ -1294,8 +1314,7 @@ void OpenStudioApp::startMeasureManagerProcess() {
     const int port = qEnvironmentVariableIntValue("OPENSTUDIO_APPLICATION_USE_LOCAL_MEASURE_MANAGER_PORT", &ok);
     if (ok) {
       LOG(Debug, "OPENSTUDIO_APPLICATION_USE_LOCAL_MEASURE_MANAGER_PORT is " << port);
-      QString portString = QString::number(port);
-      QString urlString = "http://localhost:" + portString;
+      QString urlString = measureManagerUrlString(port);
       QUrl url(urlString);
       LOG(Debug, "Connection to existing Local Measure Manager: " << toString(urlString));
       measureManager().setUrl(url);
@@ -1310,7 +1329,7 @@ void OpenStudioApp::startMeasureManagerProcess() {
   tcpServer.close();
 
   QString portString = QString::number(port);
-  QString urlString = "http://localhost:" + portString;
+  QString urlString = measureManagerUrlString(port);
   QUrl url(urlString);
   measureManager().setUrl(url);
 
