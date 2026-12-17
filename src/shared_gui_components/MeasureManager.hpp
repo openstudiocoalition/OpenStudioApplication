@@ -77,7 +77,11 @@ class MeasureManager : public QObject
 
   void setResourcesPath(const openstudio::path& resourcesPath);
 
-  bool waitForStarted(int msec = 10000);
+  // How long to wait for the measure manager server to answer before giving up (it then offers to keep waiting).
+  // Generous because a single attempt can take a while: refused connections are slow on Windows, and a ping that doesn't complete is aborted after 1 s
+  static constexpr int startupTimeoutMilliseconds = 30000;
+
+  bool waitForStarted(int msec = startupTimeoutMilliseconds);
 
   void setLibraryController(const QSharedPointer<LocalLibraryController>& t_libraryController);
 
