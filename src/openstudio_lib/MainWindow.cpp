@@ -213,23 +213,30 @@ int MainWindow::verticalTabIndex() {
 }
 
 void MainWindow::closeSidebar() {
-  QList<int> sizeList;
+  QList<int> sizes = m_mainSplitter->sizes();
+  if (!m_lastSidebarSizes.isEmpty() && (sizes.size() == 2) && (sizes[1] > 0)) {
+    // Remember the user's sidebar width before collapsing it (once it has been opened at least once)
+    m_lastSidebarSizes = sizes;
+  }
 
-  sizeList.push_back(1);
-
-  sizeList.push_back(0);
-
-  m_mainSplitter->setSizes(sizeList);
+  m_mainSplitter->setSizes({1, 0});
 }
 
 void MainWindow::openSidebar() {
-  QList<int> sizeList;
+  if (m_lastSidebarSizes.isEmpty()) {
+    // First time: apply the default 2:1 ratio
+    m_lastSidebarSizes = {2, 1};
+    m_mainSplitter->setSizes(m_lastSidebarSizes);
+    return;
+  }
 
-  sizeList.push_back(2);
+  QList<int> sizes = m_mainSplitter->sizes();
+  if ((sizes.size() == 2) && (sizes[1] > 0)) {
+    // Already open: keep whatever width the user set
+    return;
+  }
 
-  sizeList.push_back(1);
-
-  m_mainSplitter->setSizes(sizeList);
+  m_mainSplitter->setSizes(m_lastSidebarSizes);
 }
 
 bool MainWindow::displayIP() const {
