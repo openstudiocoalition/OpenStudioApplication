@@ -783,6 +783,10 @@
     <file>images/mini_icons/districtheating@2x.png</file>
     <file>images/mini_icons/mini_energy_recov_vent.png</file>
     <file>images/mini_icons/mini_energy_recov_vent@2x.png</file>
+    <file>images/mini_icons/zoneventilation_designflowrate.png</file>
+    <file>images/mini_icons/zoneventilation_designflowrate@2x.png</file>
+    <file>images/mini_icons/zoneventilation_windandstackopenarea.png</file>
+    <file>images/mini_icons/zoneventilation_windandstackopenarea@2x.png</file>
     <file>images/mini_icons/electric_equipment.png</file>
     <file>images/mini_icons/electric_equipment@2x.png</file>
     <file>images/mini_icons/electric_equipment_definition.png</file>
