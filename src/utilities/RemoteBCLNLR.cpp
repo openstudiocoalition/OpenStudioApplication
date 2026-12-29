@@ -716,6 +716,9 @@ bool RemoteBCLNLR::startComponentLibrarySearch(const std::string& searchTerm, co
   builder.append_query(to_string_t("api_version"), to_string_t(m_apiVersion));
   builder.append_query(to_string_t("show_rows"), to_string_t(openstudio::string_conversions::number(m_numResultsPerQuery)));
   builder.append_query(to_string_t("page"), to_string_t(openstudio::string_conversions::number(page)));
+  if (!m_sortBy.empty()) {
+    builder.append_query(to_string_t("sort_by"), to_string_t(m_sortBy));
+  }
 
   m_httpResponse = client.request(web::http::methods::GET, builder.to_string())
                      .then([](web::http::http_response resp) { return resp.extract_utf8string(); })
@@ -756,6 +759,9 @@ bool RemoteBCLNLR::startComponentLibrarySearch(const std::string& searchTerm, co
   builder.append_query(to_string_t("api_version"), to_string_t(m_apiVersion));
   builder.append_query(to_string_t("show_rows"), to_string_t(openstudio::string_conversions::number(m_numResultsPerQuery)));
   builder.append_query(to_string_t("page"), to_string_t(openstudio::string_conversions::number(page)));
+  if (!m_sortBy.empty()) {
+    builder.append_query(to_string_t("sort_by"), to_string_t(m_sortBy));
+  }
 
   m_httpResponse = client.request(web::http::methods::GET, builder.to_string())
                      .then([](web::http::http_response resp) { return resp.extract_utf8string(); })
@@ -945,6 +951,14 @@ void RemoteBCLNLR::onDownloadComplete() {
   } else {
     this->componentDownloaded.nano_emit(m_downloadUid, m_lastComponentDownload);
   }
+}
+
+std::string RemoteBCLNLR::sortBy() const {
+  return m_sortBy;
+}
+
+void RemoteBCLNLR::setSortBy(const std::string& sortBy) {
+  m_sortBy = sortBy;
 }
 
 int RemoteBCLNLR::setResultsPerQuery(const int numResults) {

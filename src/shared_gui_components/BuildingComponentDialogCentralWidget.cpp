@@ -82,13 +82,26 @@ void BuildingComponentDialogCentralWidget::init() {
 void BuildingComponentDialogCentralWidget::createLayout() {
 
   auto* label = new QLabel(tr("Sort by:"));
-  label->hide();  // TODO remove this hack when we have sorts to do
 
+  // Item data is the BCL 'sort_by' query parameter, an empty string uses the BCL default (most recently modified first)
   auto* comboBox = new QComboBox(this);
-  comboBox->hide();  // TODO remove this hack when we have sorts to do
+  comboBox->addItem(tr("Name (A-Z)"), QString("display_name:asc"));
+  comboBox->addItem(tr("Name (Z-A)"), QString("display_name:desc"));
+  comboBox->addItem(tr("Recently Updated"), QString());
+  m_sortBy = comboBox->currentData().toString().toStdString();
 
-  connect(comboBox, static_cast<void (QComboBox::*)(const QString&)>(&QComboBox::currentTextChanged), this,
-          &BuildingComponentDialogCentralWidget::comboBoxIndexChanged);
+  connect(comboBox, &QComboBox::currentIndexChanged, this, [this, comboBox](int /*index*/) {
+    m_sortBy = comboBox->currentData().toString().toStdString();
+    if (m_filterType.empty()) {
+      return;  // no search performed yet
+    }
+    // Re-run the current search from the first page
+    if (m_pageIdx == 0) {
+      setTid();
+    } else {
+      m_collapsibleComponentList->firstPage();  // emits getComponentsByPage(0), which calls setTid()
+    }
+  });
 
   auto* upperPushButton = new QPushButton(tr("Check All"));
   connect(upperPushButton, &QPushButton::clicked, this, &BuildingComponentDialogCentralWidget::upperPushButtonClicked);
@@ -188,6 +201,7 @@ void BuildingComponentDialogCentralWidget::setTid(const std::string& filterType,
 
   RemoteBCLNLR remoteBCL;
   remoteBCL.setTimeOutSeconds(m_timeoutSeconds);
+  remoteBCL.setSortBy(m_sortBy);
   std::vector<BCLSearchResult> responses;
   if (filterType == "components") {
     responses = remoteBCL.searchComponentLibrary(searchString.toStdString(), tid, pageIdx);
@@ -253,8 +267,6 @@ void BuildingComponentDialogCentralWidget::lowerPushButtonClicked() {
 
   m_totalPendingDownloads = m_pendingDownloads.size();
 }
-
-void BuildingComponentDialogCentralWidget::comboBoxIndexChanged(const QString& text) {}
 
 void BuildingComponentDialogCentralWidget::componentDownloadComplete(const std::string& uid, const boost::optional<BCLComponent>& component) {
   if (component) {
