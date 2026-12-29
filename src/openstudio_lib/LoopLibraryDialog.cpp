@@ -88,6 +88,8 @@ LoopLibraryDialog::LoopLibraryDialog(QWidget* parent) : QDialog(parent) {
 
   newItem(ADDTOMODEL_DUAL_AIRLOOPHVAC, tr("Dual Duct Air Loop"), QPixmap(":/images/air_loop_icon.png"));
 
+  newItem(ADDTOMODEL_DOAS, tr("Dedicated Outdoor Air System"), QPixmap(":/images/doas_icon.png"));
+
   newItem(ADDTOMODEL_PLANTLOOP, tr("Empty Plant Loop"), QPixmap(":/images/plant_loop_icon.png"));
 
   newItem(ADDTOMODEL_SHWLOOP, tr("Service Hot Water Plant Loop"), QPixmap(":/images/shw_loop_icon.png"));

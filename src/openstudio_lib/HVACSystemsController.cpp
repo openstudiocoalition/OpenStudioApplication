@@ -12,6 +12,7 @@
 #include "VRFGraphicsItems.hpp"
 #include "LoopLibraryDialog.hpp"
 #include "HVACSystemsView.hpp"
+#include "DOASScene.hpp"
 #include "LoopScene.hpp"
 #include "OSAppBase.hpp"
 #include "OSDocument.hpp"
@@ -114,6 +115,8 @@
 #include <openstudio/model/PlantLoop_Impl.hpp>
 #include <openstudio/model/AirLoopHVAC.hpp>
 #include <openstudio/model/AirLoopHVAC_Impl.hpp>
+#include <openstudio/model/AirLoopHVACDedicatedOutdoorAirSystem.hpp>
+#include <openstudio/model/AirLoopHVACDedicatedOutdoorAirSystem_Impl.hpp>
 #include <openstudio/model/ThermalZone.hpp>
 #include <openstudio/model/ThermalZone_Impl.hpp>
 #include <openstudio/model/HVACTemplates.hpp>
@@ -231,6 +234,12 @@ HVACSystemsController::HVACSystemsController(bool isIP, const model::Model& mode
       ->detail::IdfObject_Impl::onNameChange.connect<HVACSystemsController, &HVACSystemsController::repopulateSystemComboBox>(this);
   }
 
+  for (const auto& doas : m_model.getModelObjects<model::AirLoopHVACDedicatedOutdoorAirSystem>()) {
+    LOG(LOGLEVEL, "HVACSystemsController Ctor: Attaching name change for AirLoopHVACDedicatedOutdoorAirSystem " << doas.nameString());
+    doas.getImpl<detail::IdfObject_Impl>()
+      ->detail::IdfObject_Impl::onNameChange.connect<HVACSystemsController, &HVACSystemsController::repopulateSystemComboBox>(this);
+  }
+
   updateLater();
 }
 
@@ -283,6 +292,13 @@ void HVACSystemsController::repopulateSystemComboBox() {
   for (const auto& loop : airloops) {
 
     systemComboBox->addItem(QString::fromStdString(loop.nameString()), toQString(loop.handle()));
+  }
+
+  // Dedicated Outdoor Air Systems come right after the AirLoopHVACs they serve
+  auto doases = m_model.getModelObjects<model::AirLoopHVACDedicatedOutdoorAirSystem>();
+  std::sort(doases.begin(), doases.end(), WorkspaceObjectNameLess());
+  for (const auto& doas : doases) {
+    systemComboBox->addItem(QString::fromStdString(doas.nameString()), toQString(doas.handle()));
   }
 
   auto plantloops = m_model.getModelObjects<model::PlantLoop>();
@@ -431,10 +447,15 @@ void HVACSystemsController::update() {
     {
       m_hvacSystemsView->hvacToolbarView->gridViewButton->hide();
 
-      const bool isSHW = (!currentLoop().has_value());
-      if (isSHW) {
-        // Only Layout for SHW
+      const bool isDOAS = currentDOAS().has_value();
+      const bool isSHW = (!isDOAS && !currentLoop().has_value());
+      if (isSHW || isDOAS) {
+        // Only Layout for SHW and DOAS
         m_hvacSystemsView->hvacToolbarView->controlsViewButton->hide();
+      }
+      if (isDOAS) {
+        // TODO: copying a DOAS needs its outdoor air system cloned too, see #798
+        m_hvacSystemsView->hvacToolbarView->copyButton->hide();
       }
 
       if (m_hvacSystemsView->hvacToolbarView->topologyViewButton->isChecked()) {
@@ -455,7 +476,7 @@ void HVACSystemsController::update() {
         // m_hvacSystemsView->hvacToolbarView->zoomInButton->setEnabled(false);
         // m_hvacSystemsView->hvacToolbarView->zoomOutButton->setEnabled(false);
 
-        if (isSHW) {
+        if (isSHW || isDOAS) {
           m_hvacSystemsView->hvacToolbarView->controlsViewButton->show();  // Make it clearer that's the tab you're on
           m_hvacSystemsView->mainViewSwitcher->setView(m_hvacControlsController->noControlsView());
         } else if ((currentLoop()->optionalCast<model::AirLoopHVAC>())) {
@@ -505,6 +526,7 @@ std::vector<IddObjectType> HVACSystemsController::systemComboBoxTypes() const {
   std::vector<IddObjectType> types;
 
   types.push_back(model::AirLoopHVAC::iddObjectType());
+  types.push_back(model::AirLoopHVACDedicatedOutdoorAirSystem::iddObjectType());
   types.push_back(model::PlantLoop::iddObjectType());
 
   return types;
@@ -519,8 +541,9 @@ void HVACSystemsController::onObjectAdded(const WorkspaceObject& workspaceObject
     updateLater();
   }
 
-  // If it's a Loop, we trigger a repopulation of the System Combobox upon name change
-  if ((newObjectIddType == model::PlantLoop::iddObjectType()) || (newObjectIddType == model::AirLoopHVAC::iddObjectType())) {
+  // If it's a Loop or a DOAS, we trigger a repopulation of the System Combobox upon name change
+  if ((newObjectIddType == model::PlantLoop::iddObjectType()) || (newObjectIddType == model::AirLoopHVAC::iddObjectType())
+      || (newObjectIddType == model::AirLoopHVACDedicatedOutdoorAirSystem::iddObjectType())) {
     LOG(LOGLEVEL, "onObjectAdded: Attaching name change for " << workspaceObject.briefDescription());
     workspaceObject.getImpl<detail::IdfObject_Impl>()
       ->detail::IdfObject_Impl::onNameChange.connect<HVACSystemsController, &HVACSystemsController::repopulateSystemComboBox>(this);
@@ -673,6 +696,10 @@ boost::optional<model::Loop> HVACSystemsController::currentLoop() const {
   return m_model.getModelObject<model::Loop>(toUUID(m_currentHandle));
 }
 
+boost::optional<model::AirLoopHVACDedicatedOutdoorAirSystem> HVACSystemsController::currentDOAS() const {
+  return m_model.getModelObject<model::AirLoopHVACDedicatedOutdoorAirSystem>(toUUID(m_currentHandle));
+}
+
 void HVACLayoutController::removeModelObject(model::ModelObject& modelObject) {
   if (modelObject.handle().isNull()) {
     return;
@@ -686,6 +713,32 @@ void HVACLayoutController::removeModelObject(model::ModelObject& modelObject) {
 
   if (removeHeatPumpAirToWaterModeFromLoop(modelObject)) {
     return;
+  }
+
+  // On a DOAS, removing a served air loop only takes it off the DOAS
+  if (boost::optional<model::AirLoopHVACDedicatedOutdoorAirSystem> doas = m_hvacSystemsController->currentDOAS()) {
+    if (boost::optional<model::AirLoopHVAC> airLoop = modelObject.optionalCast<model::AirLoopHVAC>()) {
+      doas->removeAirLoop(airLoop.get());
+      return;
+    }
+  }
+
+  // A DOAS supplies its air loops through their outdoor air systems (the forward translator requires one): removing it
+  // takes the air loop off the DOAS, after confirmation
+  if (boost::optional<model::AirLoopHVACOutdoorAirSystem> oaSystem = modelObject.optionalCast<model::AirLoopHVACOutdoorAirSystem>()) {
+    if (boost::optional<model::AirLoopHVAC> airLoop = oaSystem->airLoopHVAC()) {
+      if (boost::optional<model::AirLoopHVACDedicatedOutdoorAirSystem> doas = airLoop->airLoopHVACDedicatedOutdoorAirSystem()) {
+        const QMessageBox::StandardButton answer =
+          QMessageBox::question(m_hvacSystemsController->hvacSystemsView(), tr("Remove Outdoor Air System"),
+                                tr("%1 is served by %2, which needs its outdoor air system.\n\nRemove %1 from %2 and delete its outdoor air system?")
+                                  .arg(QString::fromStdString(airLoop->nameString()), QString::fromStdString(doas->nameString())),
+                                QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+        if (answer != QMessageBox::Yes) {
+          return;
+        }
+        doas->removeAirLoop(airLoop.get());
+      }
+    }
   }
 
   if (loop) {
@@ -756,6 +809,13 @@ void HVACLayoutController::goToOtherLoop(model::ModelObject& modelObject) {
 
   if (boost::optional<model::Loop> loop = modelObject.optionalCast<model::Loop>()) {
     m_hvacSystemsController->setCurrentHandle(toQString(loop->handle()));
+
+    return;
+  }
+
+  // From the outboard nodes of an air loop served by a DOAS
+  if (boost::optional<model::AirLoopHVACDedicatedOutdoorAirSystem> doas = modelObject.optionalCast<model::AirLoopHVACDedicatedOutdoorAirSystem>()) {
+    m_hvacSystemsController->setCurrentHandle(toQString(doas->handle()));
 
     return;
   }
@@ -852,6 +912,17 @@ void HVACSystemsController::addToModel(AddToModelEnum addToModelEnum) {
       model::AirLoopHVAC airLoopHVAC(m_model, true);
 
       loop = airLoopHVAC;
+
+      break;
+    }
+    case ADDTOMODEL_DOAS: {
+      // An outdoor air system on no air loop, wrapped by the DOAS. Its ControllerOutdoorAir is required but not translated
+      model::ControllerOutdoorAir controllerOutdoorAir(m_model);
+      model::AirLoopHVACOutdoorAirSystem oaSystem(m_model, controllerOutdoorAir);
+      model::AirLoopHVACDedicatedOutdoorAirSystem doas(oaSystem);
+
+      // Not a Loop: select it directly
+      m_currentHandle = toQString(doas.handle());
 
       break;
     }
@@ -960,6 +1031,19 @@ void HVACSystemsController::onCopySystemClicked() {
 }
 
 void HVACSystemsController::onRemoveLoopClicked() {
+  if (boost::optional<model::AirLoopHVACDedicatedOutdoorAirSystem> doas = currentDOAS()) {
+    QComboBox* chooser = m_hvacSystemsView->hvacToolbarView->systemComboBox;
+
+    int i = chooser->findData(toQString(doas->handle()));
+
+    setCurrentHandle(chooser->itemData(i == 0 ? 1 : i - 1).toString());
+
+    // Also removes its AirLoopHVACOutdoorAirSystem and the equipment on it
+    doas->remove();
+
+    return;
+  }
+
   if (boost::optional<model::Loop> loop = currentLoop()) {
     if (loop->handle().isNull()) {
       return;
@@ -973,6 +1057,13 @@ void HVACSystemsController::onRemoveLoopClicked() {
       setCurrentHandle(chooser->itemData(1).toString());
     } else {
       setCurrentHandle(chooser->itemData(i - 1).toString());
+    }
+
+    // Otherwise the DOAS keeps an empty entry for it
+    if (boost::optional<model::AirLoopHVAC> airLoop = loop->optionalCast<model::AirLoopHVAC>()) {
+      if (boost::optional<model::AirLoopHVACDedicatedOutdoorAirSystem> doas = airLoop->airLoopHVACDedicatedOutdoorAirSystem()) {
+        doas->removeAirLoop(airLoop.get());
+      }
     }
 
     loop->remove();
@@ -1802,7 +1893,23 @@ void HVACLayoutController::update() {
     boost::optional<model::ModelObject> mo = t_model.getModelObject<model::ModelObject>(toUUID(handle));
 
     if (mo) {
-      if (boost::optional<model::Loop> loop = mo->optionalCast<model::Loop>()) {
+      if (boost::optional<model::AirLoopHVACDedicatedOutdoorAirSystem> doas = mo->optionalCast<model::AirLoopHVACDedicatedOutdoorAirSystem>()) {
+        m_hvacSystemsController->hvacSystemsView()->hvacToolbarView->showControls(true);
+
+        auto* doasScene = new DOASScene(doas.get());
+
+        m_hvacGraphicsView->setScene(doasScene);
+
+        connect(doasScene, &DOASScene::modelObjectSelected, this, &HVACLayoutController::onModelObjectSelected);
+
+        connect(doasScene, &DOASScene::removeModelObjectClicked, this, &HVACLayoutController::removeModelObject);
+
+        // Clicking a served air loop goes to it
+        connect(doasScene, &DOASScene::innerNodeClicked, this, &HVACLayoutController::goToOtherLoop);
+
+        connect(doasScene, static_cast<void (DOASScene::*)(OSItemId, model::HVACComponent&)>(&DOASScene::hvacComponentDropped), this,
+                &HVACLayoutController::addLibraryObjectToModelNode);
+      } else if (boost::optional<model::Loop> loop = mo->optionalCast<model::Loop>()) {
         m_hvacSystemsController->hvacSystemsView()->hvacToolbarView->showControls(true);
 
         auto* loopScene = new LoopScene(loop.get());

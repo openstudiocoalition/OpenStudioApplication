@@ -16,6 +16,8 @@
     <file>images/air_cooled@2x.png</file>
     <file>images/air_loop_icon.png</file>
     <file>images/air_loop_icon@2x.png</file>
+    <file>images/air_loop.png</file>
+    <file>images/air_loop@2x.png</file>
     <file>images/air_terminal_inlet_mixer.png</file>
     <file>images/air_terminal_inlet_mixer@2x.png</file>
     <file>images/airterminal_dualduct_vav.png</file>
@@ -198,6 +200,8 @@
     <file>images/districtheating@2x.png</file>
     <file>images/divider_dots.png</file>
     <file>images/divider_dots@2x.png</file>
+    <file>images/doas_icon.png</file>
+    <file>images/doas_icon@2x.png</file>
     <file>images/duct.png</file>
     <file>images/duct@2x.png</file>
     <file>images/dx_cooling_multispeed.png</file>
@@ -895,6 +899,8 @@
     <file>images/mini_icons/mini_air_cooled@2x.png</file>
     <file>images/mini_icons/mini_air_terminal_inlet_mixer.png</file>
     <file>images/mini_icons/mini_air_terminal_inlet_mixer@2x.png</file>
+    <file>images/mini_icons/air_loop.png</file>
+    <file>images/mini_icons/air_loop@2x.png</file>
     <file>images/mini_icons/airterminal_dualduct_vav.png</file>
     <file>images/mini_icons/airterminal_dualduct_vav@2x.png</file>
     <file>images/mini_icons/airterminal_dualduct_vav_outdoorair.png</file>
