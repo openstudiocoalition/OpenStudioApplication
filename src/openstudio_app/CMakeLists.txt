@@ -252,6 +252,12 @@ elseif( WIN32 )
 
   add_custom_command(TARGET ${target_name}
     POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${openstudio_ROOT_DIR}/EnergyPlus" "$<TARGET_FILE_DIR:${target_name}>/../EnergyPlus"
+    VERBATIM
+  )
+
+  add_custom_command(TARGET ${target_name}
+    POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_CURRENT_SOURCE_DIR}/qt.conf $<TARGET_FILE_DIR:${target_name}>
     COMMAND ${CMAKE_COMMAND} -E make_directory $<TARGET_FILE_DIR:${target_name}>/resources/
     COMMAND ${CMAKE_COMMAND} -E copy_if_different ${icudtl} $<TARGET_FILE_DIR:${target_name}>/resources/
