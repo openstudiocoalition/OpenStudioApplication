@@ -28198,49 +28198,44 @@ in Preferences</source>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1591"/>
         <source>S</source>
-        <translation>Sa</translation>
+        <comment>Sunday abbreviation</comment>
+        <translation>So</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1599"/>
         <source>M</source>
-        <translation>M</translation>
+        <comment>Monday abbreviation</comment>
+        <translation>Mo</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1607"/>
         <source>T</source>
-        <translation>T</translation>
+        <comment>Tuesday abbreviation</comment>
+        <translation>Di</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1615"/>
         <source>W</source>
+        <comment>Wednesday abbreviation</comment>
         <translation>Mi</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1624"/>
         <source>T</source>
-        <translation>T</translation>
+        <comment>Thursday abbreviation</comment>
+        <translation>Do</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1633"/>
         <source>F</source>
+        <comment>Friday abbreviation</comment>
         <translation>Fr</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1641"/>
         <source>S</source>
+        <comment>Saturday abbreviation</comment>
         <translation>Sa</translation>
-    </message>
-    <message>
-        <source>M</source>
-        <translation>M</translation>
-    </message>
-    <message>
-        <source>W</source>
-        <translation>Mi</translation>
-    </message>
-    <message>
-        <source>F</source>
-        <translation>Fr</translation>
     </message>
 </context>
 <context>

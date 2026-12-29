@@ -28241,49 +28241,44 @@ trong Tùy Chọn</translation>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1591"/>
         <source>S</source>
-        <translation>Th 7</translation>
+        <comment>Sunday abbreviation</comment>
+        <translation>CN</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1599"/>
         <source>M</source>
-        <translation>Th 2</translation>
+        <comment>Monday abbreviation</comment>
+        <translation>T2</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1607"/>
         <source>T</source>
-        <translation>T</translation>
+        <comment>Tuesday abbreviation</comment>
+        <translation>T3</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1615"/>
         <source>W</source>
-        <translation>Th 4</translation>
+        <comment>Wednesday abbreviation</comment>
+        <translation>T4</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1624"/>
         <source>T</source>
-        <translation>T</translation>
+        <comment>Thursday abbreviation</comment>
+        <translation>T5</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1633"/>
         <source>F</source>
-        <translation>T</translation>
+        <comment>Friday abbreviation</comment>
+        <translation>T6</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1641"/>
         <source>S</source>
-        <translation>Th 7</translation>
-    </message>
-    <message>
-        <source>M</source>
-        <translation>Th 2</translation>
-    </message>
-    <message>
-        <source>W</source>
-        <translation>Th 4</translation>
-    </message>
-    <message>
-        <source>F</source>
-        <translation>T</translation>
+        <comment>Saturday abbreviation</comment>
+        <translation>T7</translation>
     </message>
 </context>
 <context>

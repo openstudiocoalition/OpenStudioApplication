@@ -28204,53 +28204,44 @@ in Preferences</source>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1591"/>
         <source>S</source>
-        <translation>س</translation>
+        <comment>Sunday abbreviation</comment>
+        <translation>ح</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1599"/>
         <source>M</source>
-        <translation>ن
-
-(This is the Arabic abbreviation for Monday - "الاثنين" (al-ithnayn), shortened to "ن")</translation>
+        <comment>Monday abbreviation</comment>
+        <translation>ن</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1607"/>
         <source>T</source>
-        <translation>T</translation>
+        <comment>Tuesday abbreviation</comment>
+        <translation>ث</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1615"/>
         <source>W</source>
-        <translation>و</translation>
+        <comment>Wednesday abbreviation</comment>
+        <translation>ر</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1624"/>
         <source>T</source>
-        <translation>T</translation>
+        <comment>Thursday abbreviation</comment>
+        <translation>خ</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1633"/>
         <source>F</source>
+        <comment>Friday abbreviation</comment>
         <translation>ج</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1641"/>
         <source>S</source>
+        <comment>Saturday abbreviation</comment>
         <translation>س</translation>
-    </message>
-    <message>
-        <source>M</source>
-        <translation>ن
-
-(This is the Arabic abbreviation for Monday - "الاثنين" (al-ithnayn), shortened to "ن")</translation>
-    </message>
-    <message>
-        <source>W</source>
-        <translation>و</translation>
-    </message>
-    <message>
-        <source>F</source>
-        <translation>ج</translation>
     </message>
 </context>
 <context>

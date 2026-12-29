@@ -28711,49 +28711,44 @@ Hindi translation for the field label in the Inspector panel (ScheduleFile) indi
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1591"/>
         <source>S</source>
-        <translation>शनि</translation>
+        <comment>Sunday abbreviation</comment>
+        <translation>रवि</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1599"/>
         <source>M</source>
-        <translation>सोमवार</translation>
+        <comment>Monday abbreviation</comment>
+        <translation>सोम</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1607"/>
         <source>T</source>
-        <translation>T</translation>
+        <comment>Tuesday abbreviation</comment>
+        <translation>मंगल</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1615"/>
         <source>W</source>
-        <translation>बु</translation>
+        <comment>Wednesday abbreviation</comment>
+        <translation>बुध</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1624"/>
         <source>T</source>
-        <translation>T</translation>
+        <comment>Thursday abbreviation</comment>
+        <translation>गुरु</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1633"/>
         <source>F</source>
+        <comment>Friday abbreviation</comment>
         <translation>शुक्र</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1641"/>
         <source>S</source>
+        <comment>Saturday abbreviation</comment>
         <translation>शनि</translation>
-    </message>
-    <message>
-        <source>M</source>
-        <translation>सोमवार</translation>
-    </message>
-    <message>
-        <source>W</source>
-        <translation>बु</translation>
-    </message>
-    <message>
-        <source>F</source>
-        <translation>शुक्र</translation>
     </message>
 </context>
 <context>

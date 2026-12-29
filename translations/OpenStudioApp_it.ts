@@ -28170,49 +28170,44 @@ nelle Preferenze</translation>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1591"/>
         <source>S</source>
-        <translation>S</translation>
+        <comment>Sunday abbreviation</comment>
+        <translation>D</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1599"/>
         <source>M</source>
+        <comment>Monday abbreviation</comment>
         <translation>L</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1607"/>
         <source>T</source>
-        <translation>T</translation>
+        <comment>Tuesday abbreviation</comment>
+        <translation>M</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1615"/>
         <source>W</source>
+        <comment>Wednesday abbreviation</comment>
         <translation>M</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1624"/>
         <source>T</source>
-        <translation>T</translation>
+        <comment>Thursday abbreviation</comment>
+        <translation>G</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1633"/>
         <source>F</source>
+        <comment>Friday abbreviation</comment>
         <translation>V</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1641"/>
         <source>S</source>
+        <comment>Saturday abbreviation</comment>
         <translation>S</translation>
-    </message>
-    <message>
-        <source>M</source>
-        <translation>L</translation>
-    </message>
-    <message>
-        <source>W</source>
-        <translation>M</translation>
-    </message>
-    <message>
-        <source>F</source>
-        <translation>V</translation>
     </message>
 </context>
 <context>

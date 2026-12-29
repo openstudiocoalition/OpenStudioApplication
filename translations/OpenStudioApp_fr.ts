@@ -28186,7 +28186,7 @@ dans les Préférences</translation>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1591"/>
         <source>S</source>
         <comment>Sunday abbreviation</comment>
-        <translation>S</translation>
+        <translation>D</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1599"/>
@@ -28198,13 +28198,13 @@ dans les Préférences</translation>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1607"/>
         <source>T</source>
         <comment>Tuesday abbreviation</comment>
-        <translation>J</translation>
+        <translation>M</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1615"/>
         <source>W</source>
         <comment>Wednesday abbreviation</comment>
-        <translation>X</translation>
+        <translation>M</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1624"/>
@@ -28223,21 +28223,6 @@ dans les Préférences</translation>
         <source>S</source>
         <comment>Saturday abbreviation</comment>
         <translation>S</translation>
-    </message>
-    <message>
-        <source>M</source>
-        <translatorcomment>Lunes (Monday)</translatorcomment>
-        <translation>L</translation>
-    </message>
-    <message>
-        <source>W</source>
-        <translatorcomment>Miércoles (Wednesday)</translatorcomment>
-        <translation>X</translation>
-    </message>
-    <message>
-        <source>F</source>
-        <translatorcomment>Viernes (Friday)</translatorcomment>
-        <translation>V</translation>
     </message>
 </context>
 <context>

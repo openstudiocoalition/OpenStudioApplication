@@ -28171,53 +28171,44 @@ in Preferences</source>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1591"/>
         <source>S</source>
-        <translation>ش</translation>
+        <comment>Sunday abbreviation</comment>
+        <translation>ی</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1599"/>
         <source>M</source>
-        <translation>ش</translation>
+        <comment>Monday abbreviation</comment>
+        <translation>د</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1607"/>
         <source>T</source>
-        <translation>T
-
-(This is a single-letter abbreviation used as a column header for boolean/toggle states in schedule rule tables. It remains unchanged in Persian as it represents a standard UI convention.)</translation>
+        <comment>Tuesday abbreviation</comment>
+        <translation>س</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1615"/>
         <source>W</source>
-        <translation>چهار‌ش</translation>
+        <comment>Wednesday abbreviation</comment>
+        <translation>چ</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1624"/>
         <source>T</source>
-        <translation>T
-
-(This is a single-letter abbreviation used as a column header for boolean/toggle states in schedule rule tables. It remains unchanged in Persian as it represents a standard UI convention.)</translation>
+        <comment>Thursday abbreviation</comment>
+        <translation>پ</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1633"/>
         <source>F</source>
+        <comment>Friday abbreviation</comment>
         <translation>ج</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1641"/>
         <source>S</source>
+        <comment>Saturday abbreviation</comment>
         <translation>ش</translation>
-    </message>
-    <message>
-        <source>M</source>
-        <translation>ش</translation>
-    </message>
-    <message>
-        <source>W</source>
-        <translation>چهار‌ش</translation>
-    </message>
-    <message>
-        <source>F</source>
-        <translation>ج</translation>
     </message>
 </context>
 <context>

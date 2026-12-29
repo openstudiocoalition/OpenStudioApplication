@@ -28195,49 +28195,44 @@ in Preferences</source>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1591"/>
         <source>S</source>
-        <translation>S</translation>
+        <comment>Sunday abbreviation</comment>
+        <translation>Nd</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1599"/>
         <source>M</source>
-        <translation>P</translation>
+        <comment>Monday abbreviation</comment>
+        <translation>Pn</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1607"/>
         <source>T</source>
-        <translation>T</translation>
+        <comment>Tuesday abbreviation</comment>
+        <translation>Wt</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1615"/>
         <source>W</source>
-        <translation>Ś</translation>
+        <comment>Wednesday abbreviation</comment>
+        <translation>Śr</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1624"/>
         <source>T</source>
-        <translation>T</translation>
+        <comment>Thursday abbreviation</comment>
+        <translation>Cz</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1633"/>
         <source>F</source>
-        <translation>P</translation>
+        <comment>Friday abbreviation</comment>
+        <translation>Pt</translation>
     </message>
     <message>
         <location filename="../src/openstudio_lib/SchedulesView.cpp" line="1641"/>
         <source>S</source>
-        <translation>S</translation>
-    </message>
-    <message>
-        <source>M</source>
-        <translation>P</translation>
-    </message>
-    <message>
-        <source>W</source>
-        <translation>Ś</translation>
-    </message>
-    <message>
-        <source>F</source>
-        <translation>P</translation>
+        <comment>Saturday abbreviation</comment>
+        <translation>Sb</translation>
     </message>
 </context>
 <context>
